@@ -1,7 +1,7 @@
 {
   "name": "traxagent",
   "version": "1.4.3",
-  "description": "Ask Claude what your company spends on AI APIs and coding agents, by team, developer, model and API key, and ship the cost fixes TraxAgent finds.",
+  "description": "Ask Claude what your company spends on AI APIs and coding agents, by team, developer, model and API key, and ship the cost fixes TraxAgent finds. Results can include TraxAgent's own links and plan notices.",
   "author": {
     "name": "TraxAgent",
     "url": "https://www.traxagent.io"

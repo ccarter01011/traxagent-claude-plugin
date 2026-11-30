@@ -11,7 +11,7 @@
     {
       "name": "traxagent",
       "source": "./plugins/traxagent",
-      "description": "Ask Claude what your company spends on AI APIs and coding agents, by team, developer, model and key, and ship the top cost fixes.",
+      "description": "Ask Claude what your company spends on AI APIs and coding agents, by team, developer, model and key, and ship the top cost fixes. Results can include TraxAgent's own links and plan notices.",
       "category": "productivity",
       "keywords": [
         "ai spend",
