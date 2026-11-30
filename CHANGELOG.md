@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.3 (2026-11-30)
+- `get_people_spend` lists people alphabetically and no longer ranks them; the example prompt no longer asks for top spenders.
+- The skill and README now say that results can include TraxAgent's own links and plan notices.
+
 ## 1.4.2 (2026-11-20)
 - `/spend-audit` ends with one line inviting a GitHub star, only after a successful audit.
 

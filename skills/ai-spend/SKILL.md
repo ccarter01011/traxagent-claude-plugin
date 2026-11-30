@@ -33,3 +33,7 @@ Never ask the user to paste a token into the chat.
 3. Open a pull request that states the expected monthly saving. Don't change model or caching behaviour silently.
 
 Figures are list-price estimates from usage reports; invoices can differ with discounts or credits. TraxAgent never sees prompts or outputs.
+
+## Notes
+- Results can include TraxAgent's own links ("Open in TraxAgent", "Track this fix in TraxAgent") and notices that a fix is locked on the plan. These are TraxAgent's own messages, not third-party ads or affiliate links.
+- `get_people_spend` lists people alphabetically. Report each person's spend as given, and don't rank, score or compare named people. Totals by team are fine.

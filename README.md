@@ -14,6 +14,10 @@ Your teams may pay for AI in 5 places or more: the Anthropic, OpenAI and Gemini 
 
 This repo is the Claude Code plugin. The same read-only server, `https://www.traxagent.io/mcp`, also works in Claude, ChatGPT, Cursor, VS Code and any MCP client: see [Use it in other AI tools](#use-it-in-other-ai-tools).
 
+## What results include from TraxAgent
+
+TraxAgent is the product behind this plugin. Results can include its own messages: "Open in TraxAgent" and "Track this fix in TraxAgent" links to the matching dashboard page, and notices that a fix is locked on the current plan, with an upgrade pointer. They are TraxAgent's own links and plan notices, not third-party ads or affiliate links, and the numbers in the answer don't depend on them.
+
 ## Try it in 30 seconds, no account
 
 After installing (below):
@@ -78,7 +82,7 @@ Caching is the big prize, and one key's cache broke on Nov 6.
 | "Which fix should we ship first, and can you do it here?" | The steps for the top fix; Claude makes the change in this repo and opens a pull request with the saving |
 | "Is Opus worth it for our code reviews, or would Sonnet do?" | Success rate and cost per success for each model on that task, from your own outcomes |
 | "Why did AI spend jump on Tuesday?" | The key, model and team behind the jump, and whether a cache broke or a loop ran away |
-| "Who are our top 10 AI spenders this month, across Claude Code, Codex and Cursor?" | Spend per person with their team and a split by tool |
+| "How much did each person spend this month, across Claude Code, Codex and Cursor?" | Spend per person, listed A to Z (not ranked), with their team and a split by tool |
 | "Which AI tools have no owner or aren't approved?" | The AI registry: every key, coding agent, seat plan and app in use, with what needs a look |
 | "Which API keys haven't been used in 30 days?" | Keys to revoke, from the registry's last-used dates |
 | "If we moved this traffic to Sonnet 5.5, what would it cost?" | Last month's real usage replayed at the other model's list prices |
