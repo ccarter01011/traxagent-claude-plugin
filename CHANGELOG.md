@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.0 (2026-12-14)
+- New `/connect-local` command: connect TraxAgent without handing over an admin key. It points you to `collector/traxagent_sync.py` in this repository (outside the plugin folder, standard library only), which reads Anthropic and OpenAI usage on your computer and sends only counts and dollars with an upload token. `--dry-run` writes the file without sending it.
+
 ## 1.4.3 (2026-11-30)
 - `get_people_spend` lists people alphabetically and no longer ranks them; the example prompt no longer asks for top spenders.
 - The skill and README now say that results can include TraxAgent's own links and plan notices.
