@@ -11,12 +11,24 @@ SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "__pycache__", "dist", "bu
 SOURCE_EXT = (".py", ".ts", ".js", ".mjs", ".cjs", ".tsx")
 MAX_SOURCE = 3000   # shortcut: first 3000 source files per scan; raise if big monorepos report misses
 PROJECT_NAMES = {".mcp.json", "claude_desktop_config.json", "mcp.json", "mcp_config.json"}
+INSTRUCTION_NAMES = {"SKILL.md", "CLAUDE.md", "AGENTS.md", "GEMINI.md", ".cursorrules", ".windsurfrules", "copilot-instructions.md"}
+MAX_INSTRUCTIONS = 500   # shortcut: first 500 skill/instruction files from the home folder; raise if plugin-heavy setups report misses
+
+
+def _instruction(rel, name):
+    """Files an agent reads as instructions: skills, CLAUDE.md/AGENTS.md, Cursor rules, subagents and slash commands."""
+    parts = rel.replace("\\", "/").split("/")
+    if name in INSTRUCTION_NAMES:
+        return True
+    if name.endswith(".mdc") and "rules" in parts[:-1] and ".cursor" in parts:
+        return True
+    return name.endswith(".md") and len(parts) > 1 and parts[-2] in ("agents", "commands") and ".claude" in parts
 
 
 @dataclass
 class Config:
     path: str                 # absolute
-    kind: str                 # mcp | claude_settings | claude_state | env | other
+    kind: str                 # mcp | claude_settings | claude_state | env | instructions | source | other
     text: str
     data: dict = field(default_factory=dict)
     servers: dict = field(default_factory=dict)
@@ -34,6 +46,17 @@ def global_paths(home):
         out.append(os.path.join(home, "Library", "Application Support", "Claude", "claude_desktop_config.json"))
     else:
         out.append(os.path.join(home, ".config", "Claude", "claude_desktop_config.json"))
+    for f in (os.path.join(home, ".claude", "CLAUDE.md"), os.path.join(home, ".gemini", "GEMINI.md"), os.path.join(home, ".codex", "AGENTS.md")):
+        out.append(f)
+    n = 0
+    for sub in ("skills", "agents", "commands", "plugins"):
+        for d, dirs, files in os.walk(os.path.join(home, ".claude", sub)):
+            dirs[:] = [x for x in dirs if x not in SKIP_DIRS]
+            for name in files:
+                p = os.path.join(d, name)
+                if n < MAX_INSTRUCTIONS and _instruction(os.path.relpath(p, home), name):
+                    n += 1
+                    out.append(p)
     return out
 
 
@@ -45,13 +68,13 @@ def _wanted(rel, name):
         return True
     if len(parts) > 1 and parts[-2] == ".claude" and name.startswith("settings") and name.endswith(".json"):
         return True
-    return name == ".env" or name.startswith(".env.")
+    return name == ".env" or name.startswith(".env.") or _instruction(rel, name)
 
 
 def project_paths(root):
     n = 0
     for d, dirs, files in os.walk(root):
-        dirs[:] = [x for x in dirs if x not in SKIP_DIRS and not (x.startswith(".") and x not in (".claude", ".cursor", ".vscode", ".gemini", ".windsurf"))]
+        dirs[:] = [x for x in dirs if x not in SKIP_DIRS and not (x.startswith(".") and x not in (".claude", ".cursor", ".vscode", ".gemini", ".windsurf", ".github"))]
         for name in files:
             p = os.path.join(d, name)
             rel = os.path.relpath(p, root)
@@ -83,6 +106,8 @@ def load(path, scope, root):
         return Config(path, "source", text, scope=scope)
     if name == ".env" or name.startswith(".env."):
         return Config(path, "env", text, scope=scope)
+    if _instruction(os.path.relpath(path, root), name) or _instruction(path, name):
+        return Config(path, "instructions", text, scope=scope)
     try:
         data = json.loads(text)
     except ValueError:

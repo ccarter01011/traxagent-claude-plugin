@@ -230,7 +230,7 @@ Findings
 | Checks | All 28, including your agents' code, plus `traxagent rules update` for new ones | A smaller core set (configs only) |
 | Needs | Python 3.9+ and git, no admin rights | Python 3 only |
 | Trust | Open source you can read before running; it only changes when you update | Runs whatever traxagent.io serves at that moment |
-| Extras | `explain`, `--tools` (tool poisoning), `--ai` (attack paths from Claude, opt-in), JSON and SARIF output, CI exit codes, weekly rule updates, `connect` | `--send` to your TraxAgent registry; it finds your token in Claude Code's settings |
+| Extras | `guard` (blocks risky agent actions live), `explain`, `--tools` (tool poisoning), `--ai` (attack paths from Claude, opt-in), JSON and SARIF output, CI exit codes, weekly rule updates, `connect` | `--send` to your TraxAgent registry; it finds your token in Claude Code's settings |
 | Use it for | Your team, security review, CI | A first try in one line |
 
 **Install it** (no pipx or sudo needed; it lives in `~/.traxagent`):
@@ -252,6 +252,24 @@ curl -fsSL https://www.traxagent.io/agent-scan.py | python3 -
 
 Add `--send` to put the findings on your TraxAgent AI registry, where you can print or email the report: `curl -fsSL https://www.traxagent.io/agent-scan.py -o agent-scan.py && python3 agent-scan.py --send`
 
+### Block attacks as they happen: `traxagent guard`
+
+The scan finds weak settings. The guard stops the moves an attacker steers an agent into, the moment the agent tries them. It's a Claude Code hook that checks every tool call before it runs, locally, and blocks:
+
+- reading SSH keys, cloud credentials or `.env` files (`.env.example` is fine)
+- piping a download into a shell (`curl ... | bash`)
+- uploading files or sending environment variables to the network
+- editing startup files, git hooks or the agent's own settings, the usual ways to keep access
+- deleting the home folder or the whole disk
+
+```bash
+traxagent guard install            # adds the hook to ~/.claude/settings.json, keeps a backup
+traxagent guard test Bash "cat ~/.ssh/id_rsa"   # see what it would block
+traxagent guard uninstall
+```
+
+Use `--project` to install it for one repo only. Blocks are logged to `~/.traxagent/guard.log`. When you really need a blocked action, run it yourself in a terminal, or start Claude Code with `TRAXAGENT_GUARD=off`. It sends nothing anywhere.
+
 ### After it runs
 
 1. Read the score and **Top fixes**. Critical first.
@@ -259,8 +277,9 @@ Add `--send` to put the findings on your TraxAgent AI registry, where you can pr
 3. Scope or remove the servers and permissions it flagged. `traxagent explain TA-PERM-002` says why each one matters.
 4. Run `traxagent scan --tools` to also check your MCP servers' tool descriptions for hidden instructions (tool poisoning). It starts each local server, so it's opt-in.
 5. Run `traxagent scan --ai` for an attacker's-eye review: Claude chains your findings into attack paths, says which fixes break the most of them, and adds hardening steps for your servers. It needs `ANTHROPIC_API_KEY` and sends only the findings, with keys and tokens removed, never whole files. `--ai-show` prints exactly what would be sent and sends nothing.
-5. Run it again until the score clears. New checks arrive automatically once a week; `traxagent rules update` gets them right away.
-6. Optional: `traxagent connect` sends findings (rule ids, never key values) to your [AI registry](https://www.traxagent.io/demodashboard#registry), where your coding agent (Claude Code, Codex, Cursor or another) can fix them all from one prompt.
+6. Run `traxagent guard install` to block risky moves as they happen (see below).
+7. Run it again until the score clears. New checks arrive automatically once a week; `traxagent rules update` gets them right away.
+8. Optional: `traxagent connect` sends findings (rule ids, never key values) to your [AI registry](https://www.traxagent.io/demodashboard#registry), where your coding agent (Claude Code, Codex, Cursor or another) can fix them all from one prompt.
 
 **Need your admin?** No. It needs no admin rights, only reads config files. Once a week it downloads the public rules file (it sends nothing about your computer; `--no-update` or `TRAXAGENT_NO_UPDATE=1` turns it off). Nothing else goes online unless you run `connect`. Your company's policy on open-source tools still applies.
 
@@ -289,6 +308,8 @@ It looks for the vulnerabilities attackers use against AI agents: credential exp
 | TA-INJ-002 | high | A fetch or browser server holding a key |
 | TA-INJ-005 | critical | Hidden instructions in an MCP tool description (tool poisoning), with `--tools` |
 | TA-INJ-006 | high | An MCP tool that changed since your last `--tools` scan (rug pull) |
+| TA-INJ-007 | high | Private data, untrusted content and a way out in one setup (toxic flow) |
+| TA-INJ-008 | critical | Hidden instructions in a skill, CLAUDE.md, AGENTS.md or Cursor rule (invisible characters, HTML comments, credentials sent to a URL) |
 | TA-SUP-001 | medium | MCP server run with `npx …@latest` or no version pin |
 | TA-SUP-004 | high | Remote MCP over plain `http://` |
 | TA-SUP-005 | high | MCP server started with `curl … \| sh` |

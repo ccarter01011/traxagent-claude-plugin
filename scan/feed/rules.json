@@ -1,6 +1,6 @@
 {
  "min_version": "0.1.0",
- "pack": "2026.12.5",
+ "pack": "2026.12.6",
  "rules": [
   {
    "applies_to": [
@@ -216,6 +216,52 @@
    ],
    "title": "MCP tool changed since your last check (rug pull)",
    "weight": 12
+  },
+  {
+   "applies_to": [],
+   "category": "injection",
+   "fix": "Split them: keep servers that read the web or email in a separate profile from servers that hold private data, or remove the way out (no HTTP, shell or messaging tools there). If you keep all three, require approval for every call.",
+   "id": "TA-INJ-007",
+   "matcher": {
+    "check": "toxic_flow",
+    "type": "python"
+   },
+   "message": "{server} reads untrusted content in the same setup that holds private data ({private}) and can send data out ({exfil}). One planted instruction can chain all three.",
+   "references": [
+    "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/"
+   ],
+   "severity": "high",
+   "tags": [
+    "prompt-injection",
+    "mcp",
+    "exfiltration"
+   ],
+   "title": "Private data, untrusted content and a way out in one setup (toxic flow)",
+   "weight": 14
+  },
+  {
+   "applies_to": [
+    "instructions"
+   ],
+   "category": "injection",
+   "fix": "Open the file and delete the line. If it came from a shared skill, plugin or cloned repo, remove that source and rotate any keys the agent could reach since it was added.",
+   "id": "TA-INJ-008",
+   "matcher": {
+    "check": "instruction_poisoning",
+    "type": "python"
+   },
+   "message": "{file} contains {why}. Agents load this file as instructions in every session.",
+   "references": [
+    "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+   ],
+   "severity": "critical",
+   "tags": [
+    "prompt-injection",
+    "skills",
+    "instructions"
+   ],
+   "title": "Hidden instructions in a skill, CLAUDE.md, AGENTS.md or agent rule file",
+   "weight": 22
   },
   {
    "applies_to": [

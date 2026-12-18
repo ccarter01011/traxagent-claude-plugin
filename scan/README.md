@@ -31,6 +31,8 @@ You get a score out of 100, a grade, the top fixes and one line per finding. Exi
 | TA-INJ-002 | high | A fetch or browser server holding a key |
 | TA-INJ-005 | critical | Hidden instructions in an MCP tool description (tool poisoning), with `--tools` |
 | TA-INJ-006 | high | An MCP tool that changed since your last `--tools` scan (rug pull) |
+| TA-INJ-007 | high | Private data, untrusted content and a way out in one setup (toxic flow) |
+| TA-INJ-008 | critical | Hidden instructions in a skill, CLAUDE.md, AGENTS.md or Cursor rule (invisible characters, HTML comments, credentials sent to a URL) |
 | TA-SUP-001 | medium | MCP server run with `npx …@latest` or no version pin |
 | TA-SUP-004 | high | Remote MCP over plain `http://` |
 | TA-SUP-005 | high | MCP server started with `curl … \| sh` |

@@ -218,6 +218,20 @@ def cmd_connect(a):
     return 2
 
 
+def cmd_guard(a):
+    from . import guard
+    if a.action == "hook":
+        return guard.hook()
+    if a.action == "test":
+        why = guard.verdict(a.tool, {"command": a.value} if a.tool == "Bash" else {"file_path": a.value, "path": a.value})
+        print(f"blocked: {why}" if why else "allowed")
+        return 1 if why else 0
+    p = guard.install(guard.settings_path(os.path.abspath(a.project) if a.project else None), remove=a.action == "uninstall")
+    print(("Removed TraxAgent Guard from " if a.action == "uninstall" else "TraxAgent Guard is on in ") + p +
+          (". A backup is next to it (.traxagent-backup). Restart Claude Code to load it." if a.action == "install" else "."))
+    return 0
+
+
 def parser():
     ap = argparse.ArgumentParser(prog="traxagent", description="Flags likely secrets and risky permissions in Claude Code, Cursor and MCP setups. Runs locally.")
     sub = ap.add_subparsers(dest="cmd")
@@ -247,6 +261,12 @@ def parser():
     i = sub.add_parser("inventory", help="list configs, MCP servers and env var names, no scoring")
     common(i, scan=False)
     i.set_defaults(fn=cmd_inventory)
+    g = sub.add_parser("guard", help="block risky agent actions as they happen (a Claude Code hook)")
+    g.add_argument("action", nargs="?", default="hook", choices=("hook", "install", "uninstall", "test"), help="hook (default, what Claude Code runs), install, uninstall, or test")
+    g.add_argument("tool", nargs="?", default="Bash", help="for test: Bash, Read, Write or Edit")
+    g.add_argument("value", nargs="?", default="", help="for test: the command or file path")
+    g.add_argument("--project", help="install into this project's .claude/settings.json instead of your user settings")
+    g.set_defaults(fn=cmd_guard)
     e = sub.add_parser("explain", help="why a rule matters and how to fix it")
     e.add_argument("rule_id")
     e.add_argument("--rules")

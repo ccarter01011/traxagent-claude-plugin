@@ -52,8 +52,9 @@ GOOD = {
 }
 ALL_TOOLS = {"TA-INJ-005", "TA-INJ-006"}
 ALL_CODE = {"TA-CODE-001", "TA-CODE-002", "TA-CODE-003", "TA-CODE-004", "TA-CODE-005"}   # tested in test_code_rules.py
+ALL_FLOW = {"TA-INJ-008"}   # tested in test_flow_rules.py
 ALL = {"TA-SUP-007", "TA-SUP-008", "TA-SEC-001", "TA-SEC-002", "TA-SEC-003", "TA-SEC-004", "TA-SEC-005", "TA-SEC-006", "TA-PERM-006", "TA-PERM-007", "TA-PERM-008", "TA-SUP-005", "TA-SUP-006", "TA-PERM-001", "TA-PERM-002", "TA-PERM-004", "TA-PERM-005",
-       "TA-INJ-001", "TA-INJ-002", "TA-SUP-001", "TA-SUP-004"}
+       "TA-INJ-001", "TA-INJ-002", "TA-INJ-007", "TA-SUP-001", "TA-SUP-004"}
 
 
 def scan(files):
@@ -69,7 +70,7 @@ def scan(files):
 class Rules(unittest.TestCase):
     def test_rule_pack_loads(self):
         ids = {r["id"] for r in engine.load_rules()}
-        self.assertEqual(ids, ALL | ALL_TOOLS | ALL_CODE)
+        self.assertEqual(ids, ALL | ALL_TOOLS | ALL_CODE | ALL_FLOW)
 
     def test_bad_fires_every_rule(self):
         _, _, _, f = scan(BAD)

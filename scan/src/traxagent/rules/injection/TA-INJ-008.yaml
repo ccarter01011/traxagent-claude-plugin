@@ -1,0 +1,14 @@
+id: TA-INJ-008
+title: Hidden instructions in a skill, CLAUDE.md, AGENTS.md or agent rule file
+category: injection
+severity: critical
+weight: 22
+applies_to: [instructions]
+matcher:
+  type: python
+  check: instruction_poisoning
+message: "{file} contains {why}. Agents load this file as instructions in every session."
+fix: "Open the file and delete the line. If it came from a shared skill, plugin or cloned repo, remove that source and rotate any keys the agent could reach since it was added."
+references:
+  - https://genai.owasp.org/llmrisk/llm01-prompt-injection/
+tags: [prompt-injection, skills, instructions]

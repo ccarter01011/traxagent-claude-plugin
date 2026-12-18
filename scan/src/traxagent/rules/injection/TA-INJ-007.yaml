@@ -1,0 +1,14 @@
+id: TA-INJ-007
+title: Private data, untrusted content and a way out in one setup (toxic flow)
+category: injection
+severity: high
+weight: 14
+applies_to: []
+matcher:
+  type: python
+  check: toxic_flow
+message: "{server} reads untrusted content in the same setup that holds private data ({private}) and can send data out ({exfil}). One planted instruction can chain all three."
+fix: "Split them: keep servers that read the web or email in a separate profile from servers that hold private data, or remove the way out (no HTTP, shell or messaging tools there). If you keep all three, require approval for every call."
+references:
+  - https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/
+tags: [prompt-injection, mcp, exfiltration]

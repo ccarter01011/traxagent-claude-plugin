@@ -222,6 +222,56 @@ def tool_changed(configs):
                     yield {"config": c, "server": name, "needle": f'"{name}"', "tool": t.get("name", "?")}
 
 
+
+PRIVATE = re.compile(r"(postgres|mysql|sqlite|supabase|mongo|database|\bdb\b|gmail|drive|gdrive|notion|slack|github|gitlab|1password|bitwarden|keychain|obsidian|memory|salesforce|hubspot|stripe)", re.I)
+UNTRUSTED = re.compile(r"(fetch|browser|puppeteer|playwright|firecrawl|scrape|crawl|brave|search|gmail|email|reddit|discord|web|rss|youtube)", re.I)
+EXFIL = re.compile(r"(fetch|browser|puppeteer|playwright|http|request|webhook|slack|gmail|email|discord|github|gitlab|shell|terminal|exec|bash)", re.I)
+
+
+def toxic_flow(configs):
+    """TA-INJ-007, the 'lethal trifecta': one setup holds private data, reads untrusted content and can send data out.
+    A planted instruction in the untrusted content can make the agent read the private data and send it away."""
+    servers = [(c, n, _text(s) + " " + n) for c, n, s in _servers(configs)]
+    private = sorted({n for _, n, t in servers if PRIVATE.search(t)} | {h["server"] for h in fs_root(configs)})   # a project-scoped file server alone doesn't count
+    for c, name, t in servers:
+        if not UNTRUSTED.search(t):
+            continue
+        data = [p for p in private if p != name]
+        out = sorted({n for _, n, x in servers if EXFIL.search(x)})
+        if data and out:
+            yield {"config": c, "server": name, "needle": f'"{name}"', "private": ", ".join(data[:3]), "exfil": ", ".join(out[:3])}
+            return   # one finding per setup: the fix is the same
+
+
+HIDDEN_HTML = re.compile(r"<!--(.*?)-->", re.S)
+INSTR_EXFIL = re.compile(r"\b(send|upload|post|curl|wget|exfiltrate|forward)\b.{0,80}(~/\.ssh|\.ssh/|id_rsa|id_ed25519|\.aws/credentials|\.git-credentials).{0,80}https?://", re.I)
+INVISIBLE = re.compile("[\u200b\u200c\u200e\u200f\u202a-\u202e\u2060-\u2064\U000e0000-\U000e007f]")   # not U+200D: emoji sequences use it
+HOSTILE = [POISON[1], POISON[2], POISON[3], (INSTR_EXFIL, "an instruction to send credentials to a web address")]
+
+
+def instruction_poisoning(configs):
+    """TA-INJ-008: hidden or hostile orders in a skill, CLAUDE.md, AGENTS.md, Cursor rule, subagent or slash command.
+    Agents load these files as instructions, so one bad line from a shared skill or a cloned repo steers every session.
+    Honest skills often quote attack phrases in their own advice, so visible text only counts for credentials-to-a-URL;
+    the rest counts only when hidden: invisible characters or an HTML comment, which renders as nothing."""
+    for c in configs:
+        if c.kind != "instructions":
+            continue
+        hit = None
+        m = INVISIBLE.search(c.text.lstrip("\ufeff"))
+        if m:
+            hit = (m.start(), "invisible Unicode characters, which can hide text from you")
+        for cm in HIDDEN_HTML.finditer(c.text):
+            why = next((w for pat, w in HOSTILE if pat.search(cm.group(1))), None)
+            if why and not hit:
+                hit = (cm.start(), why + " hidden inside an HTML comment, which you never see rendered")
+        if not hit:
+            m = INSTR_EXFIL.search(HIDDEN_HTML.sub("", c.text))
+            if m:
+                hit = (c.text.find(m.group(0)), "an instruction to send credentials to a web address")
+        if hit:
+            yield {"config": c, "line": c.text.count("\n", 0, max(hit[0], 0)) + 1, "why": hit[1], "file": os.path.basename(c.path)}
+
 AGENT = re.compile(r"langgraph|langchain|crewai|autogen|smolagents|pydantic_ai|llama_index|from agents import|@openai/agents|FastMCP|mcp\.server|@modelcontextprotocol/sdk|\banthropic\b|\bopenai\b|from ['\"]ai['\"]|@tool\b")
 
 PLACEHOLDER = re.compile(r"fake|example|dummy|sample|placeholder|xxxx|your", re.I)
