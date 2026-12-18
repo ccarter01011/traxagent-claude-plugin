@@ -101,13 +101,14 @@ def settings_path(project=None):
 
 
 def install(path, remove=False):
-    """Add or remove the guard hook in a Claude Code settings file. Backs the file up first; leaves other hooks alone."""
+    """Add or remove the guard hook in a Claude Code settings file; leaves other hooks alone.
+    Returns True if the file changed. Backs the file up only when it is about to change, so a repeat run keeps the first backup."""
     data = {}
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
             text = f.read()
         data = json.loads(text) if text.strip() else {}
-        shutil.copy2(path, path + ".traxagent-backup")
+    before = json.dumps(data, sort_keys=True)
     hooks = data.setdefault("hooks", {})
     pre = [h for h in hooks.get("PreToolUse") or [] if not any("traxagent.guard" in str(x.get("command", "")) for x in h.get("hooks") or [])]
     if not remove:
@@ -118,12 +119,15 @@ def install(path, remove=False):
         hooks.pop("PreToolUse", None)
     if not hooks:
         data.pop("hooks")
+    if json.dumps(data, sort_keys=True) == before:
+        return False
+    if os.path.exists(path):
+        shutil.copy2(path, path + ".traxagent-backup")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
         f.write("\n")
-    return path
-
+    return True
 
 if __name__ == "__main__":
     sys.exit(hook())

@@ -226,9 +226,14 @@ def cmd_guard(a):
         why = guard.verdict(a.tool, {"command": a.value} if a.tool == "Bash" else {"file_path": a.value, "path": a.value})
         print(f"blocked: {why}" if why else "allowed")
         return 1 if why else 0
-    p = guard.install(guard.settings_path(os.path.abspath(a.project) if a.project else None), remove=a.action == "uninstall")
-    print(("Removed TraxAgent Guard from " if a.action == "uninstall" else "TraxAgent Guard is on in ") + p +
-          (". A backup is next to it (.traxagent-backup). Restart Claude Code to load it." if a.action == "install" else "."))
+    p = guard.settings_path(os.path.abspath(a.project) if a.project else None)
+    changed = guard.install(p, remove=a.action == "uninstall")
+    if not changed:
+        print(f"Nothing to change: TraxAgent Guard is already {'off' if a.action == 'uninstall' else 'on'} in {p}.")
+    elif a.action == "uninstall":
+        print(f"Removed TraxAgent Guard from {p}. Your settings before this change are in {p}.traxagent-backup.")
+    else:
+        print(f"TraxAgent Guard is on in {p}. Your settings before this change are in {p}.traxagent-backup. Restart Claude Code to load it.")
     return 0
 
 

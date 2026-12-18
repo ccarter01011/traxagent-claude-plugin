@@ -60,7 +60,13 @@ class Guard(unittest.TestCase):
         self.assertEqual(d["model"], "x")
         self.assertEqual(len(d["hooks"]["PreToolUse"]), 2)
         self.assertTrue(os.path.exists(p + ".traxagent-backup"))
-        guard.install(p, remove=True)
+        first = open(p + ".traxagent-backup").read()
+        self.assertFalse(guard.install(p))   # already on: no write, backup kept
+        self.assertEqual(open(p + ".traxagent-backup").read(), first)
+        self.assertTrue(guard.install(p, remove=True))
+        backup = open(p + ".traxagent-backup").read()
+        self.assertFalse(guard.install(p, remove=True))   # already off: the backup from the real change survives
+        self.assertEqual(open(p + ".traxagent-backup").read(), backup)
         d = json.load(open(p))
         self.assertEqual(d["hooks"]["PreToolUse"][0]["hooks"][0]["command"], "mine")
 
