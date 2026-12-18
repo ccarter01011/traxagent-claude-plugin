@@ -197,17 +197,24 @@ TraxAgent is the product behind this plugin. Results can include its own message
 
 ## Agent Security Scan
 
-**Find the risky access in your AI agents before someone else does.** Developers' Claude Code, Cursor and MCP settings pile up fast: a key pasted into a config, a filesystem server pointed at `/`, a shell server added for one task, approvals switched off and never switched back. TraxAgent Scan reads those settings on the developer's computer, scores them, and lists the fixes, most urgent first.
+**Find the risky access in your AI agents before someone else does.** Developers' Claude Code, Cursor, Windsurf, Gemini CLI and MCP settings pile up fast: a key pasted into a config, a filesystem server pointed at `/`, a shell server added for one task, approvals switched off and never switched back. TraxAgent Scan reads those settings on the developer's computer, scores them, and lists the fixes, most urgent first.
 
 ```text
 $ traxagent scan
-TraxAgent Scan 0.1.0: 9 config file(s), 4 MCP server(s)
-Score 62/100 · Grade C  critical 1  high 2
+TraxAgent Scan 0.1.0: 11 config file(s), 6 MCP server(s)
+Score 54/100 · Grade C  critical 1  high 3
 
 Top fixes
    1. [TA-SEC-001] Move the key to an environment variable or your OS keychain, then rotate it.
    2. [TA-PERM-001] Scope the filesystem server to the project folder.
-   3. [TA-PERM-005] Remove bypassPermissions and use allow rules for commands you trust.
+   3. [TA-PERM-002] Remove the shell server, or limit it to an allowlist of commands.
+   4. [TA-PERM-005] Remove bypassPermissions and use allow rules for commands you trust.
+
+Findings
+  CRITICAL TA-SEC-001   An Anthropic key is written in this file.  (~/.cursor/mcp.json:9)
+  HIGH     TA-PERM-001  fs can read and write your whole home folder.  (~/.codeium/windsurf/mcp_config.json:4)
+  HIGH     TA-PERM-002  terminal can run any shell command.  (~/.gemini/settings.json:6)
+  HIGH     TA-PERM-005  permissions.defaultMode is bypassPermissions.  (~/.claude/settings.json:3)
 ```
 
 ### Install and run
