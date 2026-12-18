@@ -14,20 +14,14 @@
 
 Ask Claude, ChatGPT, Cursor or VS Code what you spent and why, across the Claude, OpenAI and Gemini APIs, Claude Code, Codex, Cursor and seats. Get ranked fixes with the monthly saving, and have Claude ship them as pull requests.
 
-```text
-/plugin marketplace add ccarter01011/traxagent-plugin
-/plugin install traxagent@traxagent
-```
+**Install in Claude Code:** `/plugin marketplace add ccarter01011/traxagent-plugin`, then `/plugin install traxagent@traxagent`
 
 </td>
 <td valign="top">
 
 Check Claude Code, Cursor, Windsurf, Gemini CLI and MCP settings for keys in plain text, whole-disk access, shell servers and approvals switched off. Score, top fixes, JSON and SARIF for CI. Runs offline.
 
-```bash
-pipx install ./scan     # from a clone of this repo
-traxagent scan
-```
+**Run it:** `pipx install ./scan` from a clone of this repo, then `traxagent scan`
 
 </td>
 </tr>
