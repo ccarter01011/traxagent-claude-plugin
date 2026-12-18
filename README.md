@@ -6,8 +6,8 @@
 
 <table>
 <tr>
-<th width="50%"><a href="#ai-spend">AI spend</a></th>
-<th width="50%"><a href="#agent-security-scan">Agent Security Scan</a></th>
+<th width="50%">AI spend</th>
+<th width="50%">Agent Security Scan</th>
 </tr>
 <tr>
 <td valign="top">
@@ -27,9 +27,10 @@ Check Claude Code, Cursor, Windsurf, Gemini CLI and MCP settings for keys in pla
 </tr>
 </table>
 
-**Jump to:** [AI spend](#ai-spend) (try it free, install, other AI tools) · [Agent Security Scan](#agent-security-scan) (install, rules, CI, privacy) · [About this repo](#about-this-repo)
+**Click a heading below to open it:** AI spend (open now) or Agent Security Scan. About this repo is at the bottom.
 
-## AI spend
+<details open>
+<summary><h2>AI spend</h2></summary>
 
 ![Asking Claude what each team spent on AI last week, then which cost cuts it recommends, answered by TraxAgent](https://raw.githubusercontent.com/ccarter01011/traxagent-plugin/main/assets/demo.gif)
 
@@ -191,11 +192,11 @@ For the numbers, the [Claude Ship page](https://www.traxagent.io/demodashboard?r
 ### What results include from TraxAgent
 
 TraxAgent is the product behind this plugin. Results can include its own messages: "Open in TraxAgent" and "Track this fix in TraxAgent" links to the matching dashboard page, and notices that a fix is locked on the current plan, with an upgrade pointer. They are TraxAgent's own links and plan notices, not third-party ads or affiliate links, and the numbers in the answer don't depend on them.
-<p align="right"><a href="#traxagent-ai-spend-and-agent-security-for-your-ai-tools">Back to top ↑</a></p>
 
----
+</details>
 
-## Agent Security Scan
+<details>
+<summary><h2>Agent Security Scan</h2></summary>
 
 **Find the risky access in your AI agents before someone else does.** Developers' Claude Code, Cursor, Windsurf, Gemini CLI and MCP settings pile up fast: a key pasted into a config, a filesystem server pointed at `/`, a shell server added for one task, approvals switched off and never switched back. TraxAgent Scan reads those settings on the developer's computer, scores them, and lists the fixes, most urgent first.
 
@@ -264,9 +265,8 @@ traxagent scan . --no-global --fail-on high                             # exit 1
 Sent findings show up as **Risky access** flags in your [AI registry](https://www.traxagent.io/demodashboard?ref=github-scan#registry), next to each MCP server and agent, with the fix for each and a fix prompt you can paste into Claude Code. Each developer's first upload is free; rescans come with any paid plan.
 
 The scan flags likely issues; it can't prove a setup is safe. Full options: [`scan/README.md`](scan/).
-<p align="right"><a href="#traxagent-ai-spend-and-agent-security-for-your-ai-tools">Back to top ↑</a></p>
 
----
+</details>
 
 ## About this repo
 
