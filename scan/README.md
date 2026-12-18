@@ -3,8 +3,9 @@
 Flags likely secrets and risky permissions in Claude Code, Cursor and MCP setups. It runs on your computer and sends nothing unless you run `traxagent connect`.
 
 ```bash
-pipx install traxagent        # or: uvx traxagent scan
-traxagent scan                # this folder plus your home-folder agent configs
+git clone https://github.com/ccarter01011/traxagent-plugin
+python3 -m venv ~/.traxagent && ~/.traxagent/bin/pip install -q ./traxagent-plugin/scan
+~/.traxagent/bin/traxagent scan   # this folder plus your home-folder agent configs
 ```
 
 You get a score out of 100, a grade, the top fixes and one line per finding. Exit code 1 means a finding at or above `--fail-on` (default `high`), so it works in CI.

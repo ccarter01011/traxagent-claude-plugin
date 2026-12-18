@@ -11,7 +11,7 @@
 | **Answers** | Who spent our AI budget, and what should we fix? | Which of our agents can leak a key or reach too much? |
 | **Covers** | Claude, OpenAI and Gemini APIs, Claude Code, Codex, Cursor, seats | Claude Code, Claude Desktop, Cursor, Windsurf, Gemini CLI, MCP |
 | **Runs** | In Claude, ChatGPT, Cursor or VS Code, read-only | On your computer, offline; JSON and SARIF for CI |
-| **Start** | `/plugin marketplace add ccarter01011/traxagent-plugin` | `pipx install "git+https://github.com/ccarter01011/traxagent-plugin#subdirectory=scan"` |
+| **Start** | `/plugin marketplace add ccarter01011/traxagent-plugin` | [Install it, or a one-line quick look](#two-ways-to-run-it) |
 
 ---
 
@@ -195,7 +195,7 @@ TraxAgent is the product behind this plugin. Results can include its own message
 
 ## Agent Security Scan
 
-**Find the risky access in your AI agents before someone else does.** Developers' Claude Code, Cursor, Windsurf, Gemini CLI and MCP settings pile up fast: a key pasted into a config, a filesystem server pointed at `/`, a shell server added for one task, approvals switched off and never switched back. TraxAgent Scan reads those settings on the developer's computer, scores them, and lists the fixes, most urgent first.
+**Find the risky access in your AI agents before someone else does.** Developers' Claude Code, Cursor, Windsurf, Gemini CLI and MCP settings pile up fast: a key pasted into a config, a filesystem server pointed at `/`, a shell server added for one task, approvals switched off and never switched back. Each one is a way in: a leaked credential, a prompt-injected agent running commands, a poisoned package. TraxAgent Scan checks those settings on the developer's computer for these vulnerabilities, scores the exposure, and lists the fixes, most urgent first.
 
 ```text
 $ traxagent scan
@@ -215,17 +215,48 @@ Findings
   HIGH     TA-PERM-005  permissions.defaultMode is bypassPermissions.  (~/.claude/settings.json:3)
 ```
 
-### Install and run
+### Two ways to run it
+
+| | **Install it** (recommended) | **Quick look** |
+|---|---|---|
+| Checks | All 19, plus `traxagent rules update` for new ones | A smaller core set |
+| Needs | Python 3.9+ and git, no admin rights | Python 3 only |
+| Trust | Open source you can read before running; it only changes when you update | Runs whatever traxagent.io serves at that moment |
+| Extras | `explain`, JSON and SARIF output, CI exit codes, `connect` | `--send` to your registry |
+| Use it for | Your team, security review, CI | A first try in one line |
+
+**Install it** (no pipx or sudo needed; it lives in `~/.traxagent`):
 
 ```bash
-git clone https://github.com/ccarter01011/traxagent-plugin.git
-pipx install ./traxagent-plugin/scan
-traxagent scan                     # this folder plus your home-folder agent configs
+git clone https://github.com/ccarter01011/traxagent-plugin
+python3 -m venv ~/.traxagent
+~/.traxagent/bin/pip install -q ./traxagent-plugin/scan
+~/.traxagent/bin/traxagent scan        # this folder plus your home-folder agent configs
 ```
 
-No install at all: `python3 collector/agent-scan.py` runs the same core rules with the standard library only.
+Have pipx? `pipx install "git+https://github.com/ccarter01011/traxagent-plugin#subdirectory=scan"` then `traxagent scan`.
+
+**Quick look** (nothing installed):
+
+```bash
+curl -fsSL https://www.traxagent.io/agent-scan.py | python3 -
+```
+
+### After it runs
+
+1. Read the score and **Top fixes**. Critical first.
+2. Found a key? Move it to an environment variable or your keychain, then rotate it: anyone who saw the file has it.
+3. Scope or remove the servers and permissions it flagged. `traxagent explain TA-PERM-002` says why each one matters.
+4. Run it again until the score clears. Run `traxagent rules update` now and then for new checks.
+5. Optional: `traxagent connect` sends findings (rule ids, never key values) to your [AI registry](https://www.traxagent.io/demodashboard#registry), where Claude Code can fix them all from one prompt.
+
+**Need your admin?** No. It needs no admin rights, only reads config files, and makes no network calls unless you run `connect` or `rules update`. Your company's policy on open-source tools still applies.
+
+**Is the scan AI?** No, on purpose: fixed, open checks give the same result every time and send nothing to a model. AI comes in at the fix, where Claude Code makes the changes for you to review.
 
 ### What it checks
+
+It looks for the vulnerabilities attackers use against AI agents: credential exposure (OWASP LLM02), excessive agency and privilege escalation (LLM06), prompt injection paths to remote code execution (LLM01), and supply-chain risk (LLM03).
 
 | Rule | Severity | Finds |
 |---|---|---|
