@@ -12,6 +12,8 @@ Your teams may pay for AI in 5 places or more: the Anthropic, OpenAI and Gemini 
 
 [TraxAgent](https://www.traxagent.io/?ref=github-plugin) pulls them into one place every night, by team and by person. Then an AI review goes through your usage and tells you where you're overpaying. Each fix comes with what it costs you per month and the exact change to make. You walk into the budget meeting with the full number, where it went, and what you've already done to bring it down.
 
+> **New: TraxAgent Scan.** Find risky access in your AI agents before someone else does. One command checks Claude Code, Cursor and MCP settings for keys in plain text, whole-disk file access, shell servers, approvals switched off and unpinned installs, then gives a score and the fixes, most urgent first. Runs offline and never reads out key values. JSON and SARIF output, CI exit codes. **[Scan your agents →](#scan-your-agents-for-risky-access)**
+
 This repo is the Claude Code plugin. The same read-only server, `https://www.traxagent.io/mcp`, also works in Claude, ChatGPT, Cursor, VS Code and any MCP client: see [Use it in other AI tools](#use-it-in-other-ai-tools).
 
 ## What results include from TraxAgent
