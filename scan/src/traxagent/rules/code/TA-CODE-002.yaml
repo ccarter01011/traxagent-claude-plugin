@@ -1,0 +1,15 @@
+id: TA-CODE-002
+title: Agent code evaluates generated code
+category: code
+severity: critical
+weight: 20
+applies_to: [source]
+matcher:
+  type: python
+  check: agent_code
+  args:
+    pattern: '(?<![\w.])(eval|exec)\(\s*(?![''"\s)])|new Function\('
+    langs: [".py", ".ts", ".tsx", ".js", ".mjs", ".cjs"]
+message: "{file_name} evaluates code at run time ({match}). Code written by a model, or text a model was tricked into returning, runs with your permissions."
+fix: "Remove eval/exec. If the agent must run code, run it in a sandbox with no network and no access to your files or keys (a container or a hosted code sandbox)."
+tags: [code, prompt-injection, rce]

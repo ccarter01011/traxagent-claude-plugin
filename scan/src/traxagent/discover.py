@@ -8,6 +8,8 @@ from dataclasses import dataclass, field
 MAX_BYTES = 2 * 1024 * 1024
 SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "__pycache__", "dist", "build", ".next", ".tox", "site-packages"}
 # shortcut: fixed skip list instead of full .gitignore parsing; upgrade when users report noise from ignored folders
+SOURCE_EXT = (".py", ".ts", ".js", ".mjs", ".cjs", ".tsx")
+MAX_SOURCE = 3000   # shortcut: first 3000 source files per scan; raise if big monorepos report misses
 PROJECT_NAMES = {".mcp.json", "claude_desktop_config.json", "mcp.json", "mcp_config.json"}
 
 
@@ -47,12 +49,16 @@ def _wanted(rel, name):
 
 
 def project_paths(root):
+    n = 0
     for d, dirs, files in os.walk(root):
         dirs[:] = [x for x in dirs if x not in SKIP_DIRS and not (x.startswith(".") and x not in (".claude", ".cursor", ".vscode", ".gemini", ".windsurf"))]
         for name in files:
             p = os.path.join(d, name)
             rel = os.path.relpath(p, root)
             if _wanted(rel, name):
+                yield p
+            elif name.endswith(SOURCE_EXT) and n < MAX_SOURCE:
+                n += 1
                 yield p
             elif name.endswith(".json") and os.path.getsize(p) < MAX_BYTES:
                 try:
@@ -73,6 +79,8 @@ def load(path, scope, root):
     except (OSError, UnicodeDecodeError):
         return None
     name = os.path.basename(path)
+    if name.endswith(SOURCE_EXT):
+        return Config(path, "source", text, scope=scope)
     if name == ".env" or name.startswith(".env."):
         return Config(path, "env", text, scope=scope)
     try:

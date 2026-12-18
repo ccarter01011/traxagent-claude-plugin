@@ -1,0 +1,14 @@
+id: TA-CODE-001
+title: Agent code runs shell commands through a shell
+category: code
+severity: critical
+weight: 20
+applies_to: [source]
+matcher:
+  type: python
+  check: agent_code
+  args:
+    pattern: 'os\.(system|popen)\(|subprocess\.\w+\([^\n]*shell\s*=\s*True|(?<![\w.])execSync?\(\s*[^''"\s)]'
+message: "{file_name} runs a command through a shell ({match}). If any part comes from the model or a tool argument, a prompt injection can run anything."
+fix: "Pass a fixed command as a list with no shell, for example subprocess.run([\"git\", \"status\"]), check arguments against an allowlist, and ask a human before anything that changes files or sends data."
+tags: [code, prompt-injection, command-injection]

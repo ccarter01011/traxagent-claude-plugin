@@ -1,0 +1,14 @@
+id: TA-CODE-003
+title: Agent framework's dangerous mode switched on
+category: code
+severity: high
+weight: 10
+applies_to: [source]
+matcher:
+  type: python
+  check: agent_code
+  args:
+    pattern: 'allow_dangerous_(code|requests)\s*=\s*True|PythonA?s?t?REPLTool\(|ShellTool\(|allow_code_execution\s*=\s*True|[''"]?use_docker[''"]?\s*[:=]\s*False'
+message: "{file_name} turns on a mode the framework itself labels dangerous ({match})."
+fix: "Turn it off, or run that agent in a container with no network, no mounted home folder and no keys. LangChain, CrewAI and AutoGen document these switches as unsafe for untrusted input."
+tags: [code, prompt-injection, rce]

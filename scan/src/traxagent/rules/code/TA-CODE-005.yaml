@@ -1,0 +1,15 @@
+id: TA-CODE-005
+title: Key written into agent code
+category: code
+severity: critical
+weight: 20
+applies_to: [source]
+matcher:
+  type: python
+  check: agent_code
+  args:
+    pattern: 'sk-ant-[A-Za-z0-9_\-]{32,}|sk-(?:proj-)?[A-Za-z0-9_\-]{32,}|AIza[0-9A-Za-z_\-]{30,}|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk_live_[A-Za-z0-9]{20,}'
+    secret: true
+message: "{file_name} has an {match} written into the code. Anyone with the repo, a build log or a stack trace has it."
+fix: "Read it from an environment variable (os.environ[\"ANTHROPIC_API_KEY\"] or process.env), rotate the key, and check git history for it."
+tags: [code, secrets]

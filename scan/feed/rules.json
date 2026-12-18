@@ -1,7 +1,134 @@
 {
  "min_version": "0.1.0",
- "pack": "2026.12.4",
+ "pack": "2026.12.5",
  "rules": [
+  {
+   "applies_to": [
+    "source"
+   ],
+   "category": "code",
+   "fix": "Pass a fixed command as a list with no shell, for example subprocess.run([\"git\", \"status\"]), check arguments against an allowlist, and ask a human before anything that changes files or sends data.",
+   "id": "TA-CODE-001",
+   "matcher": {
+    "args": {
+     "pattern": "os\\.(system|popen)\\(|subprocess\\.\\w+\\([^\\n]*shell\\s*=\\s*True|(?<![\\w.])execSync?\\(\\s*[^'\"\\s)]"
+    },
+    "check": "agent_code",
+    "type": "python"
+   },
+   "message": "{file_name} runs a command through a shell ({match}). If any part comes from the model or a tool argument, a prompt injection can run anything.",
+   "severity": "critical",
+   "tags": [
+    "code",
+    "prompt-injection",
+    "command-injection"
+   ],
+   "title": "Agent code runs shell commands through a shell",
+   "weight": 20
+  },
+  {
+   "applies_to": [
+    "source"
+   ],
+   "category": "code",
+   "fix": "Remove eval/exec. If the agent must run code, run it in a sandbox with no network and no access to your files or keys (a container or a hosted code sandbox).",
+   "id": "TA-CODE-002",
+   "matcher": {
+    "args": {
+     "langs": [
+      ".py",
+      ".ts",
+      ".tsx",
+      ".js",
+      ".mjs",
+      ".cjs"
+     ],
+     "pattern": "(?<![\\w.])(eval|exec)\\(\\s*(?!['\"\\s)])|new Function\\("
+    },
+    "check": "agent_code",
+    "type": "python"
+   },
+   "message": "{file_name} evaluates code at run time ({match}). Code written by a model, or text a model was tricked into returning, runs with your permissions.",
+   "severity": "critical",
+   "tags": [
+    "code",
+    "prompt-injection",
+    "rce"
+   ],
+   "title": "Agent code evaluates generated code",
+   "weight": 20
+  },
+  {
+   "applies_to": [
+    "source"
+   ],
+   "category": "code",
+   "fix": "Turn it off, or run that agent in a container with no network, no mounted home folder and no keys. LangChain, CrewAI and AutoGen document these switches as unsafe for untrusted input.",
+   "id": "TA-CODE-003",
+   "matcher": {
+    "args": {
+     "pattern": "allow_dangerous_(code|requests)\\s*=\\s*True|PythonA?s?t?REPLTool\\(|ShellTool\\(|allow_code_execution\\s*=\\s*True|['\"]?use_docker['\"]?\\s*[:=]\\s*False"
+    },
+    "check": "agent_code",
+    "type": "python"
+   },
+   "message": "{file_name} turns on a mode the framework itself labels dangerous ({match}).",
+   "severity": "high",
+   "tags": [
+    "code",
+    "prompt-injection",
+    "rce"
+   ],
+   "title": "Agent framework's dangerous mode switched on",
+   "weight": 10
+  },
+  {
+   "applies_to": [
+    "source"
+   ],
+   "category": "code",
+   "fix": "Set root_dir to the one folder the agent needs, for example FileManagementToolkit(root_dir=\"./workspace\"), and leave out write and delete tools it doesn't need.",
+   "id": "TA-CODE-004",
+   "matcher": {
+    "args": {
+     "pattern": "(FileManagementToolkit|ReadFileTool|WriteFileTool|ListDirectoryTool|MoveFileTool|DeleteFileTool)\\((?![^)\\n]*root_dir)"
+    },
+    "check": "agent_code",
+    "type": "python"
+   },
+   "message": "{file_name} gives the agent a file tool without root_dir ({match}), so it can read or change any file you can.",
+   "severity": "high",
+   "tags": [
+    "code",
+    "permissions"
+   ],
+   "title": "Agent file tool with no folder limit",
+   "weight": 10
+  },
+  {
+   "applies_to": [
+    "source"
+   ],
+   "category": "code",
+   "fix": "Read it from an environment variable (os.environ[\"ANTHROPIC_API_KEY\"] or process.env), rotate the key, and check git history for it.",
+   "id": "TA-CODE-005",
+   "matcher": {
+    "args": {
+     "pattern": "sk-ant-[A-Za-z0-9_\\-]{32,}|sk-(?:proj-)?[A-Za-z0-9_\\-]{32,}|AIza[0-9A-Za-z_\\-]{30,}|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk_live_[A-Za-z0-9]{20,}",
+     "secret": true
+    },
+    "check": "agent_code",
+    "type": "python"
+   },
+   "message": "{file_name} has an {match} written into the code. Anyone with the repo, a build log or a stack trace has it.",
+   "severity": "critical",
+   "tags": [
+    "code",
+    "secrets"
+   ],
+   "title": "Key written into agent code",
+   "weight": 20
+  },
   {
    "applies_to": [],
    "category": "injection",

@@ -218,7 +218,7 @@ def parser():
         p.add_argument("--rules", help="folder of extra YAML rules")
         if scan:
             p.add_argument("--disable", help="rule ids to skip, comma separated")
-            p.add_argument("--only", help="categories to run: secrets,permissions,injection,supply")
+            p.add_argument("--only", help="categories to run: secrets,permissions,injection,supply,code")
 
     s = sub.add_parser("scan", help="scan a path plus known global configs")
     common(s)

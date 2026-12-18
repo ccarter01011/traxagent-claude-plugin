@@ -15,7 +15,7 @@ def _rel(p, home):
 
 def as_json(findings, configs, home):
     s, g = score(findings)
-    return {"version": __version__, "rule_pack": RULE_PACK, "score": s, "grade": g, "files_scanned": len(configs),
+    return {"version": __version__, "rule_pack": RULE_PACK, "score": s, "grade": g, "files_scanned": len([c for c in configs if c.kind != "source"]), "source_files_scanned": len([c for c in configs if c.kind == "source"]),
             "servers": sorted({n for c in configs for n in c.servers}),
             "findings": [{**f.to_dict(), "file": _rel(f.file, home)} for f in ranked(findings)]}
 
@@ -25,7 +25,8 @@ def text(findings, configs, home, color=True, quiet=False, verbose=False):
     s, g = score(findings)
     counts = {k: sum(1 for f in findings if f.severity == k) for k in ORDER}
     nserv = len({n for cf in configs for n in cf.servers})
-    out = [f"TraxAgent Scan {__version__}: {len(configs)} config file(s), {nserv} MCP server(s)",
+    nsrc = len([c for c in configs if c.kind == "source"])
+    out = [f"TraxAgent Scan {__version__}: {len(configs) - nsrc} config file(s), {nserv} MCP server(s)" + (f", {nsrc} code file(s)" if nsrc else ""),
            c("1", f"Score {s}/100 · Grade {g}") + "  " + "  ".join(f"{k} {v}" for k, v in counts.items() if v)]
     if not findings:
         out.append("No likely risks found by these rules. That isn't proof a setup is safe.")

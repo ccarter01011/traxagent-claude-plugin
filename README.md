@@ -227,7 +227,7 @@ Findings
 
 | | **Install it** (recommended) | **Quick look** |
 |---|---|---|
-| Checks | All 23, plus `traxagent rules update` for new ones | A smaller core set |
+| Checks | All 28, including your agents' code, plus `traxagent rules update` for new ones | A smaller core set (configs only) |
 | Needs | Python 3.9+ and git, no admin rights | Python 3 only |
 | Trust | Open source you can read before running; it only changes when you update | Runs whatever traxagent.io serves at that moment |
 | Extras | `explain`, `--tools` (tool poisoning), JSON and SARIF output, CI exit codes, weekly rule updates, `connect` | `--send` to your TraxAgent registry; it finds your token in Claude Code's settings |
@@ -267,7 +267,7 @@ Add `--send` to put the findings on your TraxAgent AI registry, where you can pr
 
 ### What it checks
 
-It looks for the vulnerabilities attackers use against AI agents: credential exposure (OWASP LLM02), excessive agency and privilege escalation (LLM06), prompt injection paths to remote code execution (LLM01), and supply-chain risk (LLM03).
+It looks for the vulnerabilities attackers use against AI agents: credential exposure (OWASP LLM02), excessive agency and privilege escalation (LLM06), prompt injection paths to remote code execution (LLM01), and supply-chain risk (LLM03). It also reads the Python and TypeScript code of your own agents (files that use LangGraph, LangChain, CrewAI, AutoGen, an Agents SDK, MCP or a model SDK) for shell calls, eval, frameworks' dangerous modes, unbounded file tools and keys written in. It checks one line at a time; it doesn't trace a value through your functions yet.
 
 | Rule | Severity | Finds |
 |---|---|---|
@@ -294,6 +294,11 @@ It looks for the vulnerabilities attackers use against AI agents: credential exp
 | TA-SUP-006 | medium | MCP server reached through a public tunnel (ngrok, trycloudflare) |
 | TA-SUP-007 | critical | MCP server package reported as malicious (for example `postmark-mcp`) |
 | TA-SUP-008 | high | Package name a letter or two off a well-known MCP server (typo-squat) |
+| TA-CODE-001 | critical | Agent code that runs commands through a shell (`os.system`, `shell=True`, `exec`) |
+| TA-CODE-002 | critical | Agent code that evaluates generated code (`eval`, `exec`, `new Function`) |
+| TA-CODE-003 | high | Framework's dangerous mode on (`allow_dangerous_code`, Python REPL or shell tools, code execution outside Docker) |
+| TA-CODE-004 | high | LangChain file tool without `root_dir` |
+| TA-CODE-005 | critical | Key written into agent code |
 
 It reads `~/.claude.json`, `~/.claude/settings*.json`, Claude Desktop's config, `~/.cursor/mcp.json`, Windsurf's `~/.codeium/windsurf/mcp_config.json`, Gemini CLI's `~/.gemini/settings.json`, Continue's `~/.continue/config.json`, and in the scanned folder `.mcp.json`, `.claude/settings*.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.windsurf/mcp_config.json`, `.gemini/settings.json`, `.env*` and any JSON file with an `mcpServers` key.
 
@@ -335,7 +340,7 @@ More detail: [Security](https://www.traxagent.io/security?ref=github-plugin) · 
 |---|---|
 | `/spend-audit` command | Local Claude Code cost report from your session logs. No account, nothing sent |
 | `/connect-local` command | Connect TraxAgent without handing over an admin key: [`collector/traxagent_sync.py`](collector/) (in this repository, outside the plugin folder) reads your Anthropic and OpenAI usage on your computer and sends only counts and dollars, with an upload token. Plain Python, standard library only; add `--dry-run` to read the file before anything is sent |
-| [`scan/`](scan/) | TraxAgent Scan CLI (`traxagent scan`): 23 YAML rules for keys, permissions, injection paths and unpinned servers, with text, JSON and SARIF output and CI exit codes. Python, PyYAML only |
+| [`scan/`](scan/) | TraxAgent Scan CLI (`traxagent scan`): 28 YAML rules for keys, permissions, injection paths, agent code and unpinned servers, with text, JSON and SARIF output and CI exit codes. Python, PyYAML only |
 | [`collector/agent-scan.py`](collector/) | Local risky-access scan of Claude Code, Cursor and MCP settings. Runs offline; `--send` adds redacted findings (rule ids and names, never values) to your AI registry |
 | `ai-spend-demo` MCP server | The same tools on a sample company, no sign-in |
 | `ai-spend` MCP server | Read-only tools: `get_spend_summary`, `get_spend`, `get_people_spend`, `list_fixes`, `get_fix_prompt`, `get_task_quality`, `get_ai_registry`, `list_api_keys`, `check_ship_policy` |

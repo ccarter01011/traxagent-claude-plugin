@@ -154,7 +154,7 @@ def run(configs, rules):
 
     for rule in rules:
         m, kinds = rule.get("matcher") or {}, set(rule.get("applies_to") or [])
-        targets = [c for c in configs if not kinds or c.kind in kinds]
+        targets = [c for c in configs if c.kind in kinds] if kinds else [c for c in configs if c.kind != "source"]
         t = m.get("type")
         if t == "regex":
             pat = re.compile(m["pattern"])
@@ -176,7 +176,7 @@ def run(configs, rules):
             fn = getattr(checks, m["check"], None)
             if fn is None:
                 raise ValueError(f"{rule['id']}: no check named {m['check']}")
-            for hit in fn(targets if kinds else configs, **(m.get("args") or {})):
+            for hit in fn(targets, **(m.get("args") or {})):
                 c = hit.pop("config")
                 add(rule, c, hit.pop("line", 0) or _line_of(c.text, hit.get("needle", "")), hit.pop("server", ""),
                     secret=hit.pop("secret", None), **{k: v for k, v in hit.items() if k != "needle"})

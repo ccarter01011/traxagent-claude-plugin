@@ -220,3 +220,31 @@ def tool_changed(configs):
                 h = old.get(t.get("name"))
                 if h and h != tool_hash(t):
                     yield {"config": c, "server": name, "needle": f'"{name}"', "tool": t.get("name", "?")}
+
+
+AGENT = re.compile(r"langgraph|langchain|crewai|autogen|smolagents|pydantic_ai|llama_index|from agents import|@openai/agents|FastMCP|mcp\.server|@modelcontextprotocol/sdk|\banthropic\b|\bopenai\b|from ['\"]ai['\"]|@tool\b")
+
+PLACEHOLDER = re.compile(r"fake|example|dummy|sample|placeholder|xxxx|your", re.I)
+
+
+def agent_code(configs, pattern, langs=None, secret=False):
+    """Risky lines in agent code: only files that import an agent framework or model SDK, comments skipped.
+    shortcut: one line at a time, no data-flow tracking; move to an AST pass if multi-line calls are missed"""
+    pat = re.compile(pattern)
+    for c in configs:
+        if langs and not c.path.endswith(tuple(langs)):
+            continue
+        if not AGENT.search(c.text):
+            continue
+        for i, line in enumerate(c.text.splitlines(), 1):
+            if line.lstrip().startswith(("#", "//", "*")):
+                continue
+            m = pat.search(line)
+            if m:
+                hit = {"config": c, "line": i, "file_name": os.path.basename(c.path), "match": m.group(0).strip()[:60]}
+                if secret and PLACEHOLDER.search(m.group(0)):
+                    continue
+                if secret:
+                    hit["secret"] = m.group(0)
+                    hit["match"] = kind_of(m.group(0))
+                yield hit

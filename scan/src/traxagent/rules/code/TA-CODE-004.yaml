@@ -1,0 +1,14 @@
+id: TA-CODE-004
+title: Agent file tool with no folder limit
+category: code
+severity: high
+weight: 10
+applies_to: [source]
+matcher:
+  type: python
+  check: agent_code
+  args:
+    pattern: '(FileManagementToolkit|ReadFileTool|WriteFileTool|ListDirectoryTool|MoveFileTool|DeleteFileTool)\((?![^)\n]*root_dir)'
+message: "{file_name} gives the agent a file tool without root_dir ({match}), so it can read or change any file you can."
+fix: "Set root_dir to the one folder the agent needs, for example FileManagementToolkit(root_dir=\"./workspace\"), and leave out write and delete tools it doesn't need."
+tags: [code, permissions]
