@@ -195,7 +195,7 @@ TraxAgent is the product behind this plugin. Results can include its own message
 
 ## Agent Security Scan
 
-**Find the risky access in your AI agents before someone else does.** Developers' Claude Code, Cursor, Windsurf, Gemini CLI and MCP settings pile up fast: a key pasted into a config, a filesystem server pointed at `/`, a shell server added for one task, approvals switched off and never switched back. Each one is a way in: a leaked credential, a prompt-injected agent running commands, a poisoned package. TraxAgent Scan checks those settings on the developer's computer for these vulnerabilities, scores the exposure, and lists the fixes, most urgent first.
+**Find the cracks in your AI agents before attackers do.** Attackers now use AI to hunt for weak spots in coding agents. One free scan checks multiple areas: keys and secrets left in configs, agents allowed to run commands or read the whole disk, paths from web content into tools that write, poisoned or changed MCP tools, and malicious or unpinned packages. Each finding comes with its fix. TraxAgent Scan checks those settings for these vulnerabilities, scores the exposure, and lists the fixes, most urgent first.  Open source, runs on your computer. 
 
 <a href="assets/scan-demo.svg"><img src="assets/scan-demo.svg" width="760" alt="TraxAgent Scan in a terminal: score 54/100, grade C, 1 critical and 3 high findings, top fixes"></a>
 
