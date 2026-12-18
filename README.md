@@ -197,7 +197,7 @@ TraxAgent is the product behind this plugin. Results can include its own message
 
 **Find the cracks in your AI agents before attackers do.** Attackers now use AI to hunt for weak spots in coding agents. One free scan checks multiple areas: keys and secrets left in configs, agents allowed to run commands or read the whole disk, paths from web content into tools that write, poisoned or changed MCP tools, and malicious or unpinned packages. Each finding comes with its fix. TraxAgent Scan checks those settings for these vulnerabilities, scores the exposure, and lists the fixes, most urgent first.  Open source, runs on your computer. 
 
-<a href="assets/scan-demo.svg"><img src="assets/scan-demo.svg" width="760" alt="TraxAgent Scan in a terminal: score 54/100, grade C, 1 critical and 3 high findings, top fixes"></a>
+<a href="assets/scan-demo.svg"><img src="assets/scan-demo.svg" width="760" alt="TraxAgent Scan in a terminal across 7 agents: tool poisoning, a key in plain text and a shell call in agent code; score 31/100, grade F, 5 fixes ranked by risk"></a>
 
 <sub>Click the animation to open it full size.</sub>
 
