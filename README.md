@@ -27,7 +27,7 @@ Check Claude Code, Cursor, Windsurf, Gemini CLI and MCP settings for keys in pla
 </tr>
 </table>
 
-**Jump to:** [Try it free](#try-it-in-30-seconds-no-account) · [Install](#install-in-claude-code) · [Other AI tools](#use-it-in-other-ai-tools) · [Agent Security Scan](#agent-security-scan) · [Trust and security](#trust-and-security)
+**Jump to:** [AI spend](#ai-spend) (try it free, install, other AI tools) · [Agent Security Scan](#agent-security-scan) (install, rules, CI, privacy) · [About this repo](#about-this-repo)
 
 ## AI spend
 
@@ -39,14 +39,14 @@ Your teams may pay for AI in 5 places or more: the Anthropic, OpenAI and Gemini 
 
 This repo is the Claude Code plugin. The same read-only server, `https://www.traxagent.io/mcp`, also works in Claude, ChatGPT, Cursor, VS Code and any MCP client: see [Use it in other AI tools](#use-it-in-other-ai-tools).
 
-## Try it in 30 seconds, no account
+### Try it in 30 seconds, no account
 
 After installing (below):
 
 - **`/traxagent:spend-audit`** shows what your own Claude Code use costs at API prices, by model, project, day and session, plus your cache hit rate and what one model tier down would save. Claude reads Claude Code's local logs with its own tools and sends nothing anywhere.
 - **Ask about a sample company:** "Using TraxAgent demo, what did we spend on AI last week by team?" The `ai-spend-demo` server answers from sample data with no sign-in, so you can see every tool before connecting your own.
 
-## What you can do
+### What you can do
 
 - **Get a ranked savings plan.** "What cost cuts do you recommend across our AI spend?" TraxAgent groups every fix it found by kind, puts the no-risk changes first (Batch API for scheduled jobs, newer model versions at a lower price), then the bigger ones that need a check (prompt caching, a cheaper model where your own outcomes show it does as well), each with its monthly range.
 - **Ask about spend in plain English.** "What did we spend on AI last week, by team?" "Which API key is using the most Opus?" "Why did spend jump on Tuesday?"
@@ -95,7 +95,7 @@ Do the first two this week: config changes with no quality risk.
 Caching is the big prize, and one key's cache broke on Nov 6.
 ```
 
-### More questions worth asking
+#### More questions worth asking
 
 | Ask | What you get |
 |---|---|
@@ -108,7 +108,7 @@ Caching is the big prize, and one key's cache broke on Nov 6.
 | "Which API keys haven't been used in 30 days?" | Keys to revoke, from the registry's last-used dates |
 | "If we moved this traffic to Sonnet 5.5, what would it cost?" | Last month's real usage replayed at the other model's list prices |
 
-## Install in Claude Code
+### Install in Claude Code
 
 In Claude Code:
 
@@ -123,7 +123,7 @@ If this saved you a budget meeting, a ⭐ on this repo helps other teams find it
 
 No account yet? [Set one up in about 5 minutes](https://www.traxagent.io/setup?ref=github-plugin) by pasting a read-only admin key. TraxAgent is free up to $100 a month of AI spend.
 
-## Use it in other AI tools
+### Use it in other AI tools
 
 Every option below signs in with your TraxAgent account (OAuth). Access is read-only and there's no token to copy.
 
@@ -137,17 +137,17 @@ Every option below signs in with your TraxAgent account (OAuth). Access is read-
 
 It's also listed in the official MCP Registry as `io.traxagent/traxagent`.
 
-## Look first, no sign-up (about 2 minutes each)
+### Look first, no sign-up (about 2 minutes each)
 
 1. [Free audit](https://www.traxagent.io/audit?ref=github-plugin): upload a usage CSV, no admin key needed. You get the findings on the spot, each with its monthly cost and the exact fix.
 2. [Speed Index](https://www.traxagent.io/speed?ref=github-plugin): race your own prompt across 10 Claude and OpenAI models.
 3. [Demo](https://www.traxagent.io/demo?ref=github-plugin): see the whole product on sample data.
 
-## Spend caps
+### Spend caps
 
 Some companies now cap each engineer's AI spend by day, week or month. If leadership asks whether your teams need one, test a cap against your own numbers before you set it. TraxAgent shows who would hit it and how often, then warns people early, before they reach it, and again at 80% and 100%.
 
-## Claude Ship costs
+### Claude Ship costs
 
 [Claude Ship](https://claude.com/resources/articles/introducing-claude-ship) (`/ship`, Code Review, PR Steward and Approvals) is billed on tokens through your usage credits. Observe mode is billed too, and Anthropic has no API for this spend yet. Ask Claude *"what will our approvals policy cost?"* in a repo with `.claude/approvals.yml`, and the `check_ship_policy` tool flags the rules that start billed work.
 
@@ -187,6 +187,13 @@ For the numbers, the [Claude Ship page](https://www.traxagent.io/demodashboard?r
 | Review once vs after every push | $300 vs $1,200 a month: **save $900** |
 | Spend-limit forecast ($840 spent by day 24, $1,500 limit) | Projected month $1,050, stays $450 under |
 | Promo credits ($10,000 claimed 9 days ago, $2,400 used) | Needs $362 a day; at the current pace about **$2,560 expires unused** |
+
+### What results include from TraxAgent
+
+TraxAgent is the product behind this plugin. Results can include its own messages: "Open in TraxAgent" and "Track this fix in TraxAgent" links to the matching dashboard page, and notices that a fix is locked on the current plan, with an upgrade pointer. They are TraxAgent's own links and plan notices, not third-party ads or affiliate links, and the numbers in the answer don't depend on them.
+<p align="right"><a href="#traxagent-ai-spend-and-agent-security-for-your-ai-tools">Back to top ↑</a></p>
+
+---
 
 ## Agent Security Scan
 
@@ -250,12 +257,13 @@ traxagent scan . --no-global --fail-on high                             # exit 1
 Sent findings show up as **Risky access** flags in your [AI registry](https://www.traxagent.io/demodashboard?ref=github-scan#registry), next to each MCP server and agent, with the fix for each and a fix prompt you can paste into Claude Code. Each developer's first upload is free; rescans come with any paid plan.
 
 The scan flags likely issues; it can't prove a setup is safe. Full options: [`scan/README.md`](scan/).
+<p align="right"><a href="#traxagent-ai-spend-and-agent-security-for-your-ai-tools">Back to top ↑</a></p>
 
-## What results include from TraxAgent
+---
 
-TraxAgent is the product behind this plugin. Results can include its own messages: "Open in TraxAgent" and "Track this fix in TraxAgent" links to the matching dashboard page, and notices that a fix is locked on the current plan, with an upgrade pointer. They are TraxAgent's own links and plan notices, not third-party ads or affiliate links, and the numbers in the answer don't depend on them.
+## About this repo
 
-## Trust and security
+### Trust and security
 
 - **Read-only.** TraxAgent reads usage reports with read-only admin keys. Neither the keys nor this plugin can change anything at your providers.
 - **No prompts or outputs.** TraxAgent never receives what you send to models, only usage and cost.
@@ -264,7 +272,7 @@ TraxAgent is the product behind this plugin. Results can include its own message
 
 More detail: [Security](https://www.traxagent.io/security?ref=github-plugin) · [Privacy](https://www.traxagent.io/privacy?ref=github-plugin) · [How it works](https://www.traxagent.io/integrations?ref=github-plugin)
 
-## What's in this plugin
+### What's in this plugin
 
 | Part | What it does |
 |---|---|
@@ -277,10 +285,10 @@ More detail: [Security](https://www.traxagent.io/security?ref=github-plugin) · 
 | `ai-spend` skill | Tells Claude how to answer spend questions and ship fixes as pull requests |
 | `spend-statusline` skill | Installs the TraxAgent status line, with your OK |
 
-## License
+### License
 
 MIT. Questions: [traxagent.io](https://www.traxagent.io/?ref=github-plugin)
 
-## Security and privacy
+### Security and privacy
 
 Every tool is read-only, the plugin has no hooks, the plugin ships no scripts, and `/spend-audit` only reads local logs. TraxAgent never sees prompts or model outputs. CI checks these rules on every push. Details and how to report a problem: [SECURITY.md](SECURITY.md).
