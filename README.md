@@ -195,7 +195,7 @@ TraxAgent is the product behind this plugin. Results can include its own message
 
 ## Agent Security Scan
 
-**Find the cracks in your AI agents before attackers do.** Attackers now use AI to hunt for weak spots in coding agents. One free scan checks multiple areas: keys and secrets left in configs, agents allowed to run commands or read the whole disk, paths from web content into tools that write, poisoned or changed MCP tools, and malicious or unpinned packages. Each finding comes with its fix. TraxAgent Scan checks those settings for these vulnerabilities, scores the exposure, and lists the fixes, most urgent first.  Open source, runs on your computer. 
+**Find the risky access in your AI agents before someone else does.** Developers' Claude Code, Cursor, Windsurf, Gemini CLI and MCP settings pile up fast: a key pasted into a config, a filesystem server pointed at `/`, a shell server added for one task, approvals switched off and never switched back. Each one is a way in: a leaked credential, a prompt-injected agent running commands, a poisoned package. TraxAgent Scan checks those settings on the developer's computer for these vulnerabilities, scores the exposure, and lists the fixes, most urgent first.
 
 <a href="assets/scan-demo-v2.svg"><img src="assets/scan-demo-v2.svg" width="760" alt="TraxAgent Scan in a terminal across 7 agents: tool poisoning, a key in plain text and a shell call in agent code; score 31/100, grade F, 5 fixes ranked by risk"></a>
 
@@ -230,7 +230,7 @@ Findings
 | Checks | All 28, including your agents' code, plus `traxagent rules update` for new ones | A smaller core set (configs only) |
 | Needs | Python 3.9+ and git, no admin rights | Python 3 only |
 | Trust | Open source you can read before running; it only changes when you update | Runs whatever traxagent.io serves at that moment |
-| Extras | `explain`, `--tools` (tool poisoning), JSON and SARIF output, CI exit codes, weekly rule updates, `connect` | `--send` to your TraxAgent registry; it finds your token in Claude Code's settings |
+| Extras | `explain`, `--tools` (tool poisoning), `--ai` (attack paths from Claude, opt-in), JSON and SARIF output, CI exit codes, weekly rule updates, `connect` | `--send` to your TraxAgent registry; it finds your token in Claude Code's settings |
 | Use it for | Your team, security review, CI | A first try in one line |
 
 **Install it** (no pipx or sudo needed; it lives in `~/.traxagent`):
@@ -258,6 +258,7 @@ Add `--send` to put the findings on your TraxAgent AI registry, where you can pr
 2. Found a key? Move it to an environment variable or your keychain, then rotate it: anyone who saw the file has it.
 3. Scope or remove the servers and permissions it flagged. `traxagent explain TA-PERM-002` says why each one matters.
 4. Run `traxagent scan --tools` to also check your MCP servers' tool descriptions for hidden instructions (tool poisoning). It starts each local server, so it's opt-in.
+5. Run `traxagent scan --ai` for an attacker's-eye review: Claude chains your findings into attack paths, says which fixes break the most of them, and adds hardening steps for your servers. It needs `ANTHROPIC_API_KEY` and sends only the findings, with keys and tokens removed, never whole files. `--ai-show` prints exactly what would be sent and sends nothing.
 5. Run it again until the score clears. New checks arrive automatically once a week; `traxagent rules update` gets them right away.
 6. Optional: `traxagent connect` sends findings (rule ids, never key values) to your [AI registry](https://www.traxagent.io/demodashboard#registry), where your coding agent (Claude Code, Codex, Cursor or another) can fix them all from one prompt.
 

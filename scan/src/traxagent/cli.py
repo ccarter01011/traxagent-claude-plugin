@@ -74,6 +74,17 @@ def cmd_scan(a):
     home = os.path.expanduser("~")
     color = not a.no_color and not a.output and sys.stdout.isatty() and not os.environ.get("NO_COLOR")
     _emit(report.render(a.format, findings, configs, home, rules, color=color, quiet=a.quiet, verbose=a.verbose), a.output)
+    if (a.ai or a.ai_show) and findings:
+        from . import ai
+        data = ai.payload(findings, configs, home)
+        if a.ai_show:
+            print(json.dumps(data, indent=1))
+        else:
+            print(f"\nAI review: sending {len(data['findings'])} findings to Claude ({ai.MODEL}), secrets removed. --ai-show prints exactly what is sent.", file=sys.stderr)
+            try:
+                print("\nAI review (attack paths and fixes)\n" + ai.review(data))
+            except (RuntimeError, OSError) as e:
+                print(f"AI review skipped: {e}", file=sys.stderr)
     days = rules_age_days()
     if a.format == "text" and days > 14:
         print(f"Your rules are {days} days old. Run `traxagent rules update` for checks added since.", file=sys.stderr)
@@ -230,6 +241,8 @@ def parser():
     s.add_argument("--no-color", action="store_true")
     s.add_argument("--no-update", action="store_true", help="don't check for new rules (otherwise checked once a week)")
     s.add_argument("--tools", action="store_true", help="also start each local MCP server and check its tool descriptions for hidden instructions")
+    s.add_argument("--ai", action="store_true", help="send the findings, secrets removed, to Claude for attack paths and fixes (needs ANTHROPIC_API_KEY)")
+    s.add_argument("--ai-show", action="store_true", help="print what --ai would send, and send nothing")
     s.set_defaults(fn=cmd_scan)
     i = sub.add_parser("inventory", help="list configs, MCP servers and env var names, no scoring")
     common(i, scan=False)
