@@ -1,0 +1,13 @@
+id: TA-PERM-007
+title: Claude Code hook downloads and runs a script
+category: permissions
+severity: high
+weight: 12
+applies_to: [claude_settings]
+matcher:
+  type: jsonpath
+  path: "$.hooks.*[*].hooks[*].command"
+  pattern: "(curl|wget)[^|]*\\|\\s*(sudo\\s+)?(ba|z)?sh\\b"
+message: "A hook pipes a download into a shell on every matching event, so whoever controls that URL runs code on this computer."
+fix: "Save the script into the repo or your home folder, read it, and point the hook at the local copy."
+tags: [claude-code, hooks, supply-chain]

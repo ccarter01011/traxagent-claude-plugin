@@ -1,0 +1,13 @@
+id: TA-PERM-008
+title: Claude Code allowed to read credential folders
+category: permissions
+severity: high
+weight: 10
+applies_to: [claude_settings]
+matcher:
+  type: jsonpath
+  path: "$.permissions.allow[*]"
+  pattern: "(?i)(\\.ssh|\\.aws|\\.gnupg|\\.kube|\\.docker/config|\\.netrc|\\.env\\b|\\.config/gcloud)"
+message: "permissions.allow has \"{match}\", so Claude Code may read credentials without asking."
+fix: "Remove it, and add a deny rule such as \"Read(~/.ssh/**)\" so it always asks."
+tags: [claude-code, permissions, secrets]

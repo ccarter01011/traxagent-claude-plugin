@@ -1,6 +1,6 @@
 {
  "min_version": "0.1.0",
- "pack": "2026.12.1",
+ "pack": "2026.12.2",
  "rules": [
   {
    "applies_to": [],
@@ -131,6 +131,73 @@
   {
    "applies_to": [
     "mcp",
+    "claude_state"
+   ],
+   "category": "permissions",
+   "fix": "Drop that flag. Mount only the project folder the server needs, read-only where you can.",
+   "id": "TA-PERM-006",
+   "matcher": {
+    "path": "$.mcpServers.*.args[*]",
+    "pattern": "^--privileged$|docker\\.sock|^/:/|^--pid=host$|^--network=host$|^--net=host$",
+    "type": "jsonpath"
+   },
+   "message": "{server} runs in Docker with \"{match}\", which gives the container control of the host.",
+   "severity": "high",
+   "tags": [
+    "permissions",
+    "mcp",
+    "docker"
+   ],
+   "title": "Docker MCP server with host-level access",
+   "weight": 12
+  },
+  {
+   "applies_to": [
+    "claude_settings"
+   ],
+   "category": "permissions",
+   "fix": "Save the script into the repo or your home folder, read it, and point the hook at the local copy.",
+   "id": "TA-PERM-007",
+   "matcher": {
+    "path": "$.hooks.*[*].hooks[*].command",
+    "pattern": "(curl|wget)[^|]*\\|\\s*(sudo\\s+)?(ba|z)?sh\\b",
+    "type": "jsonpath"
+   },
+   "message": "A hook pipes a download into a shell on every matching event, so whoever controls that URL runs code on this computer.",
+   "severity": "high",
+   "tags": [
+    "claude-code",
+    "hooks",
+    "supply-chain"
+   ],
+   "title": "Claude Code hook downloads and runs a script",
+   "weight": 12
+  },
+  {
+   "applies_to": [
+    "claude_settings"
+   ],
+   "category": "permissions",
+   "fix": "Remove it, and add a deny rule such as \"Read(~/.ssh/**)\" so it always asks.",
+   "id": "TA-PERM-008",
+   "matcher": {
+    "path": "$.permissions.allow[*]",
+    "pattern": "(?i)(\\.ssh|\\.aws|\\.gnupg|\\.kube|\\.docker/config|\\.netrc|\\.env\\b|\\.config/gcloud)",
+    "type": "jsonpath"
+   },
+   "message": "permissions.allow has \"{match}\", so Claude Code may read credentials without asking.",
+   "severity": "high",
+   "tags": [
+    "claude-code",
+    "permissions",
+    "secrets"
+   ],
+   "title": "Claude Code allowed to read credential folders",
+   "weight": 10
+  },
+  {
+   "applies_to": [
+    "mcp",
     "claude_settings",
     "claude_state",
     "env",
@@ -223,6 +290,51 @@
   {
    "applies_to": [
     "mcp",
+    "claude_settings",
+    "claude_state",
+    "env",
+    "other"
+   ],
+   "category": "secrets",
+   "fix": "Remove it and point the tool at a key file with tight permissions (chmod 600) or an agent such as ssh-agent. If the file was ever shared or committed, replace the key.",
+   "id": "TA-SEC-005",
+   "matcher": {
+    "pattern": "-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY(?: BLOCK)?-----",
+    "type": "regex"
+   },
+   "message": "A private key is written in this file.",
+   "severity": "critical",
+   "tags": [
+    "secrets"
+   ],
+   "title": "Private key pasted into a config",
+   "weight": 25
+  },
+  {
+   "applies_to": [
+    "mcp",
+    "claude_state"
+   ],
+   "category": "secrets",
+   "fix": "Use the client's env var support, for example \"Bearer ${MY_TOKEN}\", or its OAuth sign-in, and rotate the token.",
+   "id": "TA-SEC-006",
+   "matcher": {
+    "group": 1,
+    "pattern": "(?i)\"authorization\"\\s*:\\s*\"(?:bearer|basic|token)\\s+([A-Za-z0-9._~+/=\\-]{16,})\"",
+    "type": "regex"
+   },
+   "message": "An MCP server's Authorization header has a token written in it.",
+   "severity": "high",
+   "tags": [
+    "secrets",
+    "mcp"
+   ],
+   "title": "Bearer or basic token in an MCP header",
+   "weight": 15
+  },
+  {
+   "applies_to": [
+    "mcp",
     "claude_state"
    ],
    "category": "supply",
@@ -262,6 +374,50 @@
    ],
    "title": "Remote MCP over plain http",
    "weight": 10
+  },
+  {
+   "applies_to": [
+    "mcp",
+    "claude_state"
+   ],
+   "category": "supply",
+   "fix": "Install the server as a pinned package, or save the script locally, read it and run that copy.",
+   "id": "TA-SUP-005",
+   "matcher": {
+    "path": "$.mcpServers.*.args[*]",
+    "pattern": "(curl|wget)[^|]*\\|\\s*(sudo\\s+)?(ba|z)?sh\\b",
+    "type": "jsonpath"
+   },
+   "message": "{server} downloads a script and runs it every time it starts, so the code can change without you seeing it.",
+   "severity": "high",
+   "tags": [
+    "supply-chain",
+    "mcp"
+   ],
+   "title": "MCP server started by piping a download into a shell",
+   "weight": 12
+  },
+  {
+   "applies_to": [
+    "mcp",
+    "claude_state"
+   ],
+   "category": "supply",
+   "fix": "Use the server's stable address with auth, or keep it on localhost.",
+   "id": "TA-SUP-006",
+   "matcher": {
+    "path": "$.mcpServers.*.url",
+    "pattern": "(?i)ngrok|trycloudflare\\.com|loca\\.lt|serveo\\.net|localhost\\.run",
+    "type": "jsonpath"
+   },
+   "message": "{server} is reached through a public tunnel address, which anyone who finds the URL can try to use.",
+   "severity": "medium",
+   "tags": [
+    "supply-chain",
+    "mcp"
+   ],
+   "title": "MCP server reached through a public tunnel",
+   "weight": 6
   }
  ]
 }

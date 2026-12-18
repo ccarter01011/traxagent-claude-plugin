@@ -1,0 +1,13 @@
+id: TA-SUP-005
+title: MCP server started by piping a download into a shell
+category: supply
+severity: high
+weight: 12
+applies_to: [mcp, claude_state]
+matcher:
+  type: jsonpath
+  path: "$.mcpServers.*.args[*]"
+  pattern: "(curl|wget)[^|]*\\|\\s*(sudo\\s+)?(ba|z)?sh\\b"
+message: "{server} downloads a script and runs it every time it starts, so the code can change without you seeing it."
+fix: "Install the server as a pinned package, or save the script locally, read it and run that copy."
+tags: [supply-chain, mcp]

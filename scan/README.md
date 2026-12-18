@@ -9,7 +9,7 @@ traxagent scan                # this folder plus your home-folder agent configs
 
 You get a score out of 100, a grade, the top fixes and one line per finding. Exit code 1 means a finding at or above `--fail-on` (default `high`), so it works in CI.
 
-## What it checks (v0.1)
+## What it checks
 
 | Rule | Severity | Finds |
 |---|---|---|
@@ -17,14 +17,21 @@ You get a score out of 100, a grade, the top fixes and one line per finding. Exi
 | TA-SEC-002 | critical | Cloud, code-host or payment key (AWS, GitHub, GitLab, Stripe, Slack) |
 | TA-SEC-003 | high | Literal secret in an MCP `env` or `headers` block |
 | TA-SEC-004 | high | `.env` file not covered by `.gitignore` |
+| TA-SEC-005 | critical | Private key (SSH, RSA, PGP) pasted into a config |
+| TA-SEC-006 | high | Bearer or basic token in an MCP `Authorization` header |
 | TA-PERM-001 | high | Filesystem MCP scoped to `/`, `~` or a drive root |
 | TA-PERM-002 | high | Shell or command-exec MCP server |
 | TA-PERM-004 | high | `"Bash"` or `"Bash(*)"` in Claude Code's allow list |
 | TA-PERM-005 | high | Approvals switched off (`bypassPermissions`) |
+| TA-PERM-006 | high | Docker MCP with `--privileged`, the Docker socket or host networking |
+| TA-PERM-007 | high | Claude Code hook that pipes `curl`/`wget` into a shell |
+| TA-PERM-008 | high | Claude Code allowed to read `~/.ssh`, `~/.aws` or other credential folders |
 | TA-INJ-001 | critical | A tool that reads outside content beside shell or whole-disk tools |
 | TA-INJ-002 | high | A fetch or browser server holding a key |
 | TA-SUP-001 | medium | MCP server run with `npx …@latest` or no version pin |
 | TA-SUP-004 | high | Remote MCP over plain `http://` |
+| TA-SUP-005 | high | MCP server started with `curl … \| sh` |
+| TA-SUP-006 | medium | MCP server reached through a public tunnel (ngrok, trycloudflare) |
 
 Files: `~/.claude.json`, `~/.claude/settings*.json`, Claude Desktop's config, `~/.cursor/mcp.json`, Windsurf's `~/.codeium/windsurf/mcp_config.json`, Gemini CLI's `~/.gemini/settings.json`, Continue's `~/.continue/config.json`, and in the scanned folder `.mcp.json`, `.claude/settings*.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.windsurf/mcp_config.json`, `.gemini/settings.json`, `.env*` and any JSON file with an `mcpServers` key.
 

@@ -1,0 +1,13 @@
+id: TA-SUP-006
+title: MCP server reached through a public tunnel
+category: supply
+severity: medium
+weight: 6
+applies_to: [mcp, claude_state]
+matcher:
+  type: jsonpath
+  path: "$.mcpServers.*.url"
+  pattern: "(?i)ngrok|trycloudflare\\.com|loca\\.lt|serveo\\.net|localhost\\.run"
+message: "{server} is reached through a public tunnel address, which anyone who finds the URL can try to use."
+fix: "Use the server's stable address with auth, or keep it on localhost."
+tags: [supply-chain, mcp]

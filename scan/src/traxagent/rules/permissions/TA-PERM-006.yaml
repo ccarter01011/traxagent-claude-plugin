@@ -1,0 +1,13 @@
+id: TA-PERM-006
+title: Docker MCP server with host-level access
+category: permissions
+severity: high
+weight: 12
+applies_to: [mcp, claude_state]
+matcher:
+  type: jsonpath
+  path: "$.mcpServers.*.args[*]"
+  pattern: "^--privileged$|docker\\.sock|^/:/|^--pid=host$|^--network=host$|^--net=host$"
+message: "{server} runs in Docker with \"{match}\", which gives the container control of the host."
+fix: "Drop that flag. Mount only the project folder the server needs, read-only where you can."
+tags: [permissions, mcp, docker]
