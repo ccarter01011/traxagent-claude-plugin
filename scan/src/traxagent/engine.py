@@ -1,6 +1,7 @@
 """Rule loader and matcher dispatch. Rules are YAML files; matchers: regex, jsonpath, python."""
 
 import glob
+import json
 import hashlib
 import os
 import re
@@ -37,7 +38,46 @@ def fingerprint(secret):
     return "sha256:" + hashlib.sha256(secret.encode()).hexdigest()[:12]
 
 
-def load_rules(extra_dir=None):
+FEED_PATH = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config"), "traxagent", "rules-feed.json")
+MATCHERS = ("regex", "jsonpath", "python")
+
+
+def rule_problem(r):
+    """Why a rule from the feed can't run on this version, or None. Rules are data: a python matcher may only name a check this install ships."""
+    if not isinstance(r, dict) or not r.get("id") or r.get("severity") not in SEVERITIES:
+        return "needs an id and a known severity"
+    m = r.get("matcher") or {}
+    if m.get("type") not in MATCHERS:
+        return f"matcher type {m.get('type')!r} needs a newer traxagent"
+    try:
+        if m["type"] in ("regex", "jsonpath"):
+            re.compile(m.get("pattern", ".*"))
+        if m["type"] == "jsonpath" and not isinstance(m.get("path"), str):
+            return "jsonpath matcher needs a path"
+    except (re.error, TypeError) as e:
+        return f"bad pattern: {e}"
+    if m["type"] == "python":
+        fn = getattr(checks, str(m.get("check")), None)
+        if not callable(fn) or str(m.get("check")).startswith("_") or getattr(fn, "__module__", "") != checks.__name__:
+            return f"check {m.get('check')!r} needs a newer traxagent"
+    return None
+
+
+def load_feed(path=None):
+    """The rules saved by `traxagent rules update`, as (pack, rules that can run here). Missing or broken file: (None, [])."""
+    try:
+        with open(path or FEED_PATH, encoding="utf-8") as f:
+            feed = json.load(f)
+    except (OSError, ValueError):
+        return None, []
+    rules = [dict(r) for r in feed.get("rules") or [] if rule_problem(r) is None]
+    for r in rules:
+        r.setdefault("weight", 0)
+        r.setdefault("applies_to", [])
+    return feed.get("pack"), rules
+
+
+def load_rules(extra_dir=None, feed=True):
     rules = []
     for d in [RULES_DIR] + ([extra_dir] if extra_dir else []):
         for p in sorted(glob.glob(os.path.join(d, "**", "*.y*ml"), recursive=True)):
@@ -50,6 +90,11 @@ def load_rules(extra_dir=None):
             r.setdefault("weight", 0)
             r.setdefault("applies_to", [])
             rules.append(r)
+    if feed:  # newer rules from the feed replace built-ins with the same id and add new ones
+        _, fresh = load_feed()
+        by_id = {r["id"]: r for r in rules}
+        by_id.update({r["id"]: r for r in fresh})
+        rules = list(by_id.values())
     return rules
 
 

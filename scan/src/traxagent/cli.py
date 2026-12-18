@@ -70,9 +70,51 @@ def cmd_explain(a):
     return 0
 
 
+FEED_URL = "https://www.traxagent.io/scan/rules.json"
+
+
 def cmd_rules(a):
+    if a.action == "export":  # the feed file the website serves, built from the rules that ship in this package
+        rules = sorted(engine.load_rules(feed=False), key=lambda r: r["id"])
+        _emit(json.dumps({"pack": RULE_PACK, "min_version": "0.1.0", "rules": rules}, indent=1, sort_keys=True), a.output)
+        return 0
+    if a.action == "update":
+        return _update_rules(a.url)
+    pack, _ = engine.load_feed()
+    print(f"rules {pack or RULE_PACK}" + (" (from the feed)" if pack else " (built in; run `traxagent rules update` for newer ones)"))
     for r in sorted(engine.load_rules(a.rules), key=lambda r: (ORDER[r["severity"]], r["id"])):
         print(f"{r['id']:<12} {r['severity']:<9} {r['weight']:>3}  {r['title']}")
+    return 0
+
+
+def _update_rules(url):
+    """Download the rules feed over https, keep only rules this version can run, save it. Only rule data is downloaded, never code."""
+    import urllib.request
+    if not url.startswith("https://"):
+        print("The rules feed must be an https:// URL.", file=sys.stderr)
+        return 2
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": f"traxagent/{__version__}"}), timeout=20) as r:
+            feed = json.loads(r.read(2_000_000))
+    except Exception as e:  # offline or a bad response: keep the rules already here
+        print(f"Couldn't get rules from {url}: {e}. Keeping the rules you have.", file=sys.stderr)
+        return 2
+    rules = feed.get("rules") if isinstance(feed, dict) else None
+    if not isinstance(rules, list):
+        print("That isn't a TraxAgent rules feed. Keeping the rules you have.", file=sys.stderr)
+        return 2
+    skipped = [(r.get("id", "?") if isinstance(r, dict) else "?", p) for r in rules if (p := engine.rule_problem(r))]
+    before = {r["id"] for r in engine.load_rules()}
+    os.makedirs(os.path.dirname(engine.FEED_PATH), exist_ok=True)
+    tmp = engine.FEED_PATH + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(feed, f)
+    os.replace(tmp, engine.FEED_PATH)
+    after = {r["id"] for r in engine.load_rules()}
+    new = sorted(after - before)
+    print(f"Rules {feed.get('pack', '?')}: {len(after)} rules" + (f", new: {', '.join(new)}" if new else ", nothing new") + ".")
+    for rid, why in skipped:
+        print(f"  skipped {rid}: {why}")
     return 0
 
 
@@ -157,8 +199,10 @@ def parser():
     e.add_argument("--rules")
     e.set_defaults(fn=cmd_explain)
     r = sub.add_parser("rules", help="rules list")
-    r.add_argument("action", choices=("list",))
+    r.add_argument("action", choices=("list", "update", "export"), nargs="?", default="list")
     r.add_argument("--rules")
+    r.add_argument("--url", default=os.environ.get("TRAXAGENT_RULES_URL", FEED_URL), help="rules feed (update)")
+    r.add_argument("-o", "--output", help="file to write (export)")
     r.set_defaults(fn=cmd_rules)
     c = sub.add_parser("connect", help="send redacted findings to your TraxAgent AI registry (shows them first)")
     common(c)
@@ -168,7 +212,7 @@ def parser():
     c.add_argument("--url", default="https://www.traxagent.io")
     c.set_defaults(fn=cmd_connect)
     v = sub.add_parser("version")
-    v.set_defaults(fn=lambda a: print(f"traxagent {__version__} · rules {RULE_PACK}") or 0)
+    v.set_defaults(fn=lambda a: print(f"traxagent {__version__} · rules {engine.load_feed()[0] or RULE_PACK}") or 0)
     return ap
 
 

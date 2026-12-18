@@ -1,0 +1,267 @@
+{
+ "min_version": "0.1.0",
+ "pack": "2026.12.1",
+ "rules": [
+  {
+   "applies_to": [],
+   "category": "injection",
+   "fix": "Text from web pages, email or tickets can carry instructions. Run this server in a separate profile without file or shell tools, or require approval for every write.",
+   "id": "TA-INJ-001",
+   "matcher": {
+    "check": "injection_path",
+    "type": "python"
+   },
+   "message": "{server} reads outside content and sits next to {writers}.",
+   "severity": "critical",
+   "tags": [
+    "prompt-injection",
+    "mcp"
+   ],
+   "title": "Reads outside content and can also write or run commands",
+   "weight": 20
+  },
+  {
+   "applies_to": [
+    "mcp",
+    "claude_state"
+   ],
+   "category": "injection",
+   "fix": "Give web-reading servers no keys they don't need, and keep keys out of the config: reference env vars instead.",
+   "id": "TA-INJ-002",
+   "matcher": {
+    "check": "secrets_beside_fetch",
+    "type": "python"
+   },
+   "message": "{server} reads outside content and holds a key in env {field}.",
+   "severity": "high",
+   "tags": [
+    "prompt-injection",
+    "secrets"
+   ],
+   "title": "Fetch or browser tool holding a secret",
+   "weight": 12
+  },
+  {
+   "applies_to": [
+    "mcp",
+    "claude_state"
+   ],
+   "category": "permissions",
+   "fix": "Scope the filesystem server to the project folder, for example ./ or ~/code/your-project.",
+   "id": "TA-PERM-001",
+   "matcher": {
+    "check": "fs_root",
+    "type": "python"
+   },
+   "message": "{server} can read and write your whole {match}.",
+   "references": [
+    "https://modelcontextprotocol.io/docs/concepts/roots"
+   ],
+   "severity": "high",
+   "tags": [
+    "mcp",
+    "filesystem"
+   ],
+   "title": "Filesystem MCP scoped to the whole disk or home folder",
+   "weight": 15
+  },
+  {
+   "applies_to": [
+    "mcp",
+    "claude_state"
+   ],
+   "category": "permissions",
+   "fix": "Remove it, or limit it to an allowlist of commands. Claude Code already runs commands with per-command approval.",
+   "id": "TA-PERM-002",
+   "matcher": {
+    "check": "shell_server",
+    "type": "python"
+   },
+   "message": "{server} can run any shell command.",
+   "severity": "high",
+   "tags": [
+    "mcp",
+    "shell"
+   ],
+   "title": "Unrestricted shell or command-exec MCP server",
+   "weight": 15
+  },
+  {
+   "applies_to": [
+    "claude_settings"
+   ],
+   "category": "permissions",
+   "fix": "Replace it with the commands you use, for example \"Bash(npm test:*)\" and \"Bash(git status)\".",
+   "id": "TA-PERM-004",
+   "matcher": {
+    "path": "$.permissions.allow[*]",
+    "pattern": "^\\s*Bash(\\((\\*|:\\*)?\\))?\\s*$",
+    "type": "jsonpath"
+   },
+   "message": "permissions.allow has \"{match}\", so Claude Code may run any command without asking.",
+   "severity": "high",
+   "tags": [
+    "claude-code",
+    "permissions"
+   ],
+   "title": "Wildcard shell allowlist",
+   "weight": 12
+  },
+  {
+   "applies_to": [
+    "claude_settings"
+   ],
+   "category": "permissions",
+   "fix": "Remove it and use auto mode or allow rules for the commands you trust.",
+   "id": "TA-PERM-005",
+   "matcher": {
+    "path": "$.permissions.defaultMode",
+    "pattern": "^bypassPermissions$",
+    "type": "jsonpath"
+   },
+   "message": "permissions.defaultMode is bypassPermissions.",
+   "severity": "high",
+   "tags": [
+    "claude-code",
+    "permissions"
+   ],
+   "title": "Approvals switched off",
+   "weight": 12
+  },
+  {
+   "applies_to": [
+    "mcp",
+    "claude_settings",
+    "claude_state",
+    "env",
+    "other"
+   ],
+   "category": "secrets",
+   "fix": "Move the key to an environment variable or your OS keychain and reference it by name, for example ${ANTHROPIC_API_KEY}. Then rotate it: anyone who has read this file has it.",
+   "id": "TA-SEC-001",
+   "matcher": {
+    "pattern": "sk-ant-[A-Za-z0-9_\\-]{8,}|sk-(?:proj-)?[A-Za-z0-9_\\-]{20,}|AIza[0-9A-Za-z_\\-]{30,}|sk-or-v1-[A-Za-z0-9]{20,}",
+    "type": "regex"
+   },
+   "message": "An {kind} is written in this file.",
+   "references": [
+    "https://docs.anthropic.com/en/api/getting-started"
+   ],
+   "severity": "critical",
+   "tags": [
+    "secrets",
+    "ai-keys"
+   ],
+   "title": "AI provider key in plain text",
+   "weight": 25
+  },
+  {
+   "applies_to": [
+    "mcp",
+    "claude_settings",
+    "claude_state",
+    "env",
+    "other"
+   ],
+   "category": "secrets",
+   "fix": "Move it to an environment variable or a secret manager and rotate it. For GitHub, use a fine-grained token limited to the repos the server needs.",
+   "id": "TA-SEC-002",
+   "matcher": {
+    "pattern": "AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_\\-]{20,}|sk_live_[A-Za-z0-9]{20,}|rk_live_[A-Za-z0-9]{20,}|xox[abposr]-[A-Za-z0-9\\-]{10,}",
+    "type": "regex"
+   },
+   "message": "A {kind} is written in this file.",
+   "severity": "critical",
+   "tags": [
+    "secrets",
+    "cloud"
+   ],
+   "title": "Cloud, code-host or payment key in an agent config",
+   "weight": 25
+  },
+  {
+   "applies_to": [
+    "mcp",
+    "claude_state"
+   ],
+   "category": "secrets",
+   "fix": "Replace the value with ${VAR_NAME} and set the variable in your shell profile or keychain.",
+   "id": "TA-SEC-003",
+   "matcher": {
+    "check": "secret_in_env",
+    "type": "python"
+   },
+   "message": "{server} has a literal value in {field}.",
+   "severity": "high",
+   "tags": [
+    "secrets",
+    "mcp"
+   ],
+   "title": "Secret in an MCP config instead of an env var",
+   "weight": 15
+  },
+  {
+   "applies_to": [
+    "env"
+   ],
+   "category": "secrets",
+   "fix": "Add .env and .env.* to .gitignore, keep a .env.example without values, and check git history for the file.",
+   "id": "TA-SEC-004",
+   "matcher": {
+    "check": "env_not_ignored",
+    "type": "python"
+   },
+   "message": "{file_name} isn't covered by a .gitignore, so it can be committed.",
+   "severity": "high",
+   "tags": [
+    "secrets",
+    "git"
+   ],
+   "title": ".env file not in .gitignore",
+   "weight": 10
+  },
+  {
+   "applies_to": [
+    "mcp",
+    "claude_state"
+   ],
+   "category": "supply",
+   "fix": "Pin a version, for example package@1.4.2, so a bad release can't reach you without you choosing it.",
+   "id": "TA-SUP-001",
+   "matcher": {
+    "check": "unpinned",
+    "type": "python"
+   },
+   "message": "{runner} installs {package} unpinned.",
+   "severity": "medium",
+   "tags": [
+    "supply-chain",
+    "mcp"
+   ],
+   "title": "MCP server installed at whatever version is newest",
+   "weight": 8
+  },
+  {
+   "applies_to": [
+    "mcp",
+    "claude_state"
+   ],
+   "category": "supply",
+   "fix": "Use the server's https:// address.",
+   "id": "TA-SUP-004",
+   "matcher": {
+    "path": "$.mcpServers.*.url",
+    "pattern": "^http://(?!localhost|127\\.0\\.0\\.1|\\[::1\\])",
+    "type": "jsonpath"
+   },
+   "message": "{server} connects over http://, so its traffic and any token can be read on the network.",
+   "severity": "high",
+   "tags": [
+    "supply-chain",
+    "mcp"
+   ],
+   "title": "Remote MCP over plain http",
+   "weight": 10
+  }
+ ]
+}

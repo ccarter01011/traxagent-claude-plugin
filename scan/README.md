@@ -52,6 +52,10 @@ traxagent version
 
 Each rule is one file in `src/traxagent/rules/<category>/`. Matchers are `regex` (line by line), `jsonpath` (`$`, `.key`, `.*`, `[*]`), or `python` (a named function in `checks.py`, for checks across several files). Add your own with `--rules DIR`. To suppress a finding, put `# traxagent:ignore TA-SEC-001` on the line itself or the line above it.
 
+## New rules without reinstalling
+
+`traxagent rules update` downloads the rules feed (`https://www.traxagent.io/scan/rules.json`) and saves it to `~/.config/traxagent/rules-feed.json`. Feed rules replace built-in rules with the same id and add new ones. The feed is rule data only, never code: a rule can only use matcher types and checks your installed version already has, and anything else is skipped with a reason. Offline, the scan uses what it has. `traxagent rules` shows which pack is active; `traxagent rules export` writes the feed from the built-in rules.
+
 ## Limits
 
 This is a risk scanner. It flags likely issues and can't prove a setup is safe. Folders such as `node_modules` and `.venv` are skipped, but `.gitignore` itself isn't read yet.

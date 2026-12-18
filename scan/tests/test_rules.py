@@ -108,5 +108,38 @@ class Rules(unittest.TestCase):
         self.assertEqual(cli.main(["scan", g, "--no-global", "--output", os.path.join(g, "r.txt")]), 0)
 
 
+
+class FeedTest(unittest.TestCase):
+    def test_feed_validation_and_merge(self):
+        import json, tempfile
+        from traxagent import engine
+        good = {"id": "TA-NEW-001", "title": "t", "severity": "high", "matcher": {"type": "regex", "pattern": "x"}}
+        override = {"id": "TA-SEC-001", "title": "changed", "severity": "critical", "matcher": {"type": "regex", "pattern": "sk-ant-"}}
+        bad = [{"id": "A", "severity": "high", "matcher": {"type": "shell"}},
+               {"id": "B", "severity": "high", "matcher": {"type": "python", "check": "os"}},
+               {"id": "C", "severity": "high", "matcher": {"type": "regex", "pattern": "("}},
+               {"id": "D", "severity": "nope", "matcher": {"type": "regex"}}]
+        self.assertIsNone(engine.rule_problem(good))
+        for r in bad:
+            self.assertIsNotNone(engine.rule_problem(r), r["id"])
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "feed.json")
+            json.dump({"pack": "9999.1", "rules": [good, override] + bad}, open(p, "w"))
+            old, engine.FEED_PATH = engine.FEED_PATH, p
+            try:
+                rules = {r["id"]: r for r in engine.load_rules()}
+            finally:
+                engine.FEED_PATH = old
+        self.assertIn("TA-NEW-001", rules)
+        self.assertEqual(rules["TA-SEC-001"]["title"], "changed")
+        self.assertFalse({"A", "B", "C", "D"} & set(rules))
+
+    def test_feed_file_matches_rules(self):
+        import json
+        from traxagent import RULE_PACK, engine
+        feed = json.load(open(os.path.join(os.path.dirname(__file__), "..", "feed", "rules.json")))
+        self.assertEqual(feed["pack"], RULE_PACK, "run: traxagent rules export -o feed/rules.json")
+        self.assertEqual(sorted(r["id"] for r in feed["rules"]), sorted(r["id"] for r in engine.load_rules(feed=False)))
+
 if __name__ == "__main__":
     unittest.main()
