@@ -195,7 +195,13 @@ TraxAgent is the product behind this plugin. Results can include its own message
 
 ## Agent Security Scan
 
-**Find the cracks in your AI agents before attackers do.** Attackers now use AI to hunt for weak spots in coding agents. One free scan checks five areas: keys and secrets left in configs, agents allowed to run commands or read the whole disk, paths from web content into tools that write, poisoned or changed MCP tools, and malicious or unpinned packages. Each finding comes with its fix. TraxAgent Scan checks those settings on the developer's computer for these vulnerabilities, scores the exposure, and lists the fixes, most urgent first. Open source, runs on your computer.
+**Find the risky access in your AI agents before someone else does.** Developers' Claude Code, Cursor, Windsurf, Gemini CLI and MCP settings pile up fast: a key pasted into a config, a filesystem server pointed at `/`, a shell server added for one task, approvals switched off and never switched back. Each one is a way in: a leaked credential, a prompt-injected agent running commands, a poisoned package. TraxAgent Scan checks those settings on the developer's computer for these vulnerabilities, scores the exposure, and lists the fixes, most urgent first.
+
+<a href="assets/scan-demo.svg"><img src="assets/scan-demo.svg" width="760" alt="TraxAgent Scan in a terminal: score 54/100, grade C, 1 critical and 3 high findings, top fixes"></a>
+
+<sub>Click the animation to open it full size.</sub>
+
+<details><summary>Same output as text</summary>
 
 ```text
 $ traxagent scan
@@ -215,6 +221,8 @@ Findings
   HIGH     TA-PERM-005  permissions.defaultMode is bypassPermissions.  (~/.claude/settings.json:3)
 ```
 
+</details>
+
 ### Two ways to run it
 
 | | **Install it** (recommended) | **Quick look** |
@@ -222,7 +230,7 @@ Findings
 | Checks | All 23, plus `traxagent rules update` for new ones | A smaller core set |
 | Needs | Python 3.9+ and git, no admin rights | Python 3 only |
 | Trust | Open source you can read before running; it only changes when you update | Runs whatever traxagent.io serves at that moment |
-| Extras | `explain`, JSON and SARIF output, CI exit codes, `connect` | `--send` to your registry |
+| Extras | `explain`, `--tools` (tool poisoning), JSON and SARIF output, CI exit codes, weekly rule updates, `connect` | `--send` to your TraxAgent registry; it finds your token in Claude Code's settings |
 | Use it for | Your team, security review, CI | A first try in one line |
 
 **Install it** (no pipx or sudo needed; it lives in `~/.traxagent`):
@@ -241,6 +249,8 @@ Have pipx? `pipx install "git+https://github.com/ccarter01011/traxagent-plugin#s
 ```bash
 curl -fsSL https://www.traxagent.io/agent-scan.py | python3 -
 ```
+
+Add `--send` to put the findings on your TraxAgent AI registry, where you can print or email the report: `curl -fsSL https://www.traxagent.io/agent-scan.py -o agent-scan.py && python3 agent-scan.py --send`
 
 ### After it runs
 
