@@ -29,6 +29,8 @@ You get a score out of 100, a grade, the top fixes and one line per finding. Exi
 | TA-PERM-008 | high | Claude Code allowed to read `~/.ssh`, `~/.aws` or other credential folders |
 | TA-INJ-001 | critical | A tool that reads outside content beside shell or whole-disk tools |
 | TA-INJ-002 | high | A fetch or browser server holding a key |
+| TA-INJ-005 | critical | Hidden instructions in an MCP tool description (tool poisoning), with `--tools` |
+| TA-INJ-006 | high | An MCP tool that changed since your last `--tools` scan (rug pull) |
 | TA-SUP-001 | medium | MCP server run with `npx …@latest` or no version pin |
 | TA-SUP-004 | high | Remote MCP over plain `http://` |
 | TA-SUP-005 | high | MCP server started with `curl … \| sh` |

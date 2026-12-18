@@ -1,0 +1,14 @@
+id: TA-INJ-005
+title: Hidden instructions in an MCP tool description (tool poisoning)
+category: injection
+severity: critical
+weight: 25
+applies_to: [mcp, claude_state, other]
+matcher:
+  type: python
+  check: tool_poisoning
+message: "{server}'s tool {tool} tells the model more than the user sees: {why}. The agent reads this text and may follow it."
+fix: "Remove the server and tell its author. Agents follow tool descriptions as instructions, so a poisoned one can make the agent read files or send data without asking."
+references:
+  - https://genai.owasp.org/llmrisk/llm01-prompt-injection/
+tags: [mcp, prompt-injection, tool-poisoning]

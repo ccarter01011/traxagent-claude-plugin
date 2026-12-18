@@ -19,6 +19,7 @@ class Config:
     data: dict = field(default_factory=dict)
     servers: dict = field(default_factory=dict)
     scope: str = "project"    # project | global
+    tools: dict = field(default_factory=dict)  # server -> tool list, filled only by `scan --tools`
 
 
 def global_paths(home):

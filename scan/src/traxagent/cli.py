@@ -24,6 +24,13 @@ def _scan(a):
         cats = {x.strip() for x in a.only.split(",")}
         rules = [r for r in rules if r.get("category") in cats]
     configs = discover.discover(a.path, include_global=not a.no_global, include_project=not a.global_only)
+    if getattr(a, "tools", False):
+        from . import tools
+        print("Starting each local MCP server to read its tool descriptions (--tools):", file=sys.stderr)
+        tools.fetch(configs, log=lambda s: print(s, file=sys.stderr))
+        findings = engine.run(configs, rules)  # compare against the last pins before saving new ones
+        tools.save_pins(configs)
+        return rules, configs, findings
     return rules, configs, engine.run(configs, rules)
 
 
@@ -190,6 +197,7 @@ def parser():
     s.add_argument("--quiet", action="store_true")
     s.add_argument("--verbose", action="store_true")
     s.add_argument("--no-color", action="store_true")
+    s.add_argument("--tools", action="store_true", help="also start each local MCP server and check its tool descriptions for hidden instructions")
     s.set_defaults(fn=cmd_scan)
     i = sub.add_parser("inventory", help="list configs, MCP servers and env var names, no scoring")
     common(i, scan=False)

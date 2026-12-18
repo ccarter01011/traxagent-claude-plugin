@@ -1,6 +1,6 @@
 {
  "min_version": "0.1.0",
- "pack": "2026.12.2",
+ "pack": "2026.12.3",
  "rules": [
   {
    "applies_to": [],
@@ -39,6 +39,55 @@
     "secrets"
    ],
    "title": "Fetch or browser tool holding a secret",
+   "weight": 12
+  },
+  {
+   "applies_to": [
+    "mcp",
+    "claude_state",
+    "other"
+   ],
+   "category": "injection",
+   "fix": "Remove the server and tell its author. Agents follow tool descriptions as instructions, so a poisoned one can make the agent read files or send data without asking.",
+   "id": "TA-INJ-005",
+   "matcher": {
+    "check": "tool_poisoning",
+    "type": "python"
+   },
+   "message": "{server}'s tool {tool} tells the model more than the user sees: {why}. The agent reads this text and may follow it.",
+   "references": [
+    "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+   ],
+   "severity": "critical",
+   "tags": [
+    "mcp",
+    "prompt-injection",
+    "tool-poisoning"
+   ],
+   "title": "Hidden instructions in an MCP tool description (tool poisoning)",
+   "weight": 25
+  },
+  {
+   "applies_to": [
+    "mcp",
+    "claude_state",
+    "other"
+   ],
+   "category": "injection",
+   "fix": "Read what changed before letting the agent use it. A server you approved can change its tools later; pin the server to a version you've checked.",
+   "id": "TA-INJ-006",
+   "matcher": {
+    "check": "tool_changed",
+    "type": "python"
+   },
+   "message": "{server}'s tool {tool} has a different description or inputs than at your last `traxagent scan --tools`.",
+   "severity": "high",
+   "tags": [
+    "mcp",
+    "supply-chain",
+    "rug-pull"
+   ],
+   "title": "MCP tool changed since your last check (rug pull)",
    "weight": 12
   },
   {

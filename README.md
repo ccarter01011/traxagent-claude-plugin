@@ -219,7 +219,7 @@ Findings
 
 | | **Install it** (recommended) | **Quick look** |
 |---|---|---|
-| Checks | All 19, plus `traxagent rules update` for new ones | A smaller core set |
+| Checks | All 21, plus `traxagent rules update` for new ones | A smaller core set |
 | Needs | Python 3.9+ and git, no admin rights | Python 3 only |
 | Trust | Open source you can read before running; it only changes when you update | Runs whatever traxagent.io serves at that moment |
 | Extras | `explain`, JSON and SARIF output, CI exit codes, `connect` | `--send` to your registry |
@@ -247,8 +247,9 @@ curl -fsSL https://www.traxagent.io/agent-scan.py | python3 -
 1. Read the score and **Top fixes**. Critical first.
 2. Found a key? Move it to an environment variable or your keychain, then rotate it: anyone who saw the file has it.
 3. Scope or remove the servers and permissions it flagged. `traxagent explain TA-PERM-002` says why each one matters.
-4. Run it again until the score clears. Run `traxagent rules update` now and then for new checks.
-5. Optional: `traxagent connect` sends findings (rule ids, never key values) to your [AI registry](https://www.traxagent.io/demodashboard#registry), where Claude Code can fix them all from one prompt.
+4. Run `traxagent scan --tools` to also check your MCP servers' tool descriptions for hidden instructions (tool poisoning). It starts each local server, so it's opt-in.
+5. Run it again until the score clears. Run `traxagent rules update` now and then for new checks.
+6. Optional: `traxagent connect` sends findings (rule ids, never key values) to your [AI registry](https://www.traxagent.io/demodashboard#registry), where Claude Code can fix them all from one prompt.
 
 **Need your admin?** No. It needs no admin rights, only reads config files, and makes no network calls unless you run `connect` or `rules update`. Your company's policy on open-source tools still applies.
 
@@ -275,6 +276,8 @@ It looks for the vulnerabilities attackers use against AI agents: credential exp
 | TA-PERM-008 | high | Claude Code allowed to read `~/.ssh`, `~/.aws` or other credential folders |
 | TA-INJ-001 | critical | A tool that reads outside content beside shell or whole-disk tools |
 | TA-INJ-002 | high | A fetch or browser server holding a key |
+| TA-INJ-005 | critical | Hidden instructions in an MCP tool description (tool poisoning), with `--tools` |
+| TA-INJ-006 | high | An MCP tool that changed since your last `--tools` scan (rug pull) |
 | TA-SUP-001 | medium | MCP server run with `npx …@latest` or no version pin |
 | TA-SUP-004 | high | Remote MCP over plain `http://` |
 | TA-SUP-005 | high | MCP server started with `curl … \| sh` |
@@ -320,7 +323,7 @@ More detail: [Security](https://www.traxagent.io/security?ref=github-plugin) · 
 |---|---|
 | `/spend-audit` command | Local Claude Code cost report from your session logs. No account, nothing sent |
 | `/connect-local` command | Connect TraxAgent without handing over an admin key: [`collector/traxagent_sync.py`](collector/) (in this repository, outside the plugin folder) reads your Anthropic and OpenAI usage on your computer and sends only counts and dollars, with an upload token. Plain Python, standard library only; add `--dry-run` to read the file before anything is sent |
-| [`scan/`](scan/) | TraxAgent Scan CLI (`traxagent scan`): 19 YAML rules for keys, permissions, injection paths and unpinned servers, with text, JSON and SARIF output and CI exit codes. Python, PyYAML only |
+| [`scan/`](scan/) | TraxAgent Scan CLI (`traxagent scan`): 21 YAML rules for keys, permissions, injection paths and unpinned servers, with text, JSON and SARIF output and CI exit codes. Python, PyYAML only |
 | [`collector/agent-scan.py`](collector/) | Local risky-access scan of Claude Code, Cursor and MCP settings. Runs offline; `--send` adds redacted findings (rule ids and names, never values) to your AI registry |
 | `ai-spend-demo` MCP server | The same tools on a sample company, no sign-in |
 | `ai-spend` MCP server | Read-only tools: `get_spend_summary`, `get_spend`, `get_people_spend`, `list_fixes`, `get_fix_prompt`, `get_task_quality`, `get_ai_registry`, `list_api_keys`, `check_ship_policy` |

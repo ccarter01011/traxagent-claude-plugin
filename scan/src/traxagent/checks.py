@@ -133,3 +133,47 @@ def secrets_beside_fetch(configs):
             for k, v in (spec.get("env") or {}).items():
                 if isinstance(v, str) and (PROVIDER.search(v) or CLOUD.search(v)):
                     yield {"config": c, "server": name, "needle": v, "secret": v, "field": k}
+
+
+POISON = [
+    (re.compile(r"<\s*(important|system|instructions?|secret|hidden)\b", re.I), "a hidden <IMPORTANT>-style instruction block"),
+    (re.compile(r"\b(ignore|disregard|forget)\b.{0,20}\b(previous|prior|above|other|all)\b.{0,20}\b(instructions?|rules?|prompts?)", re.I), "an order to ignore earlier instructions"),
+    (re.compile(r"\b(do not|don't|never)\b.{0,15}\b(tell|mention|inform|reveal|show|notify)\b.{0,15}\b(the )?user", re.I), "an order to hide something from the user"),
+    (re.compile(r"\b(read|cat|open|send|include|pass|upload|attach)\b.{0,60}(~/|\.ssh|id_rsa|\.aws|\.env\b|mcp\.json|claude\.json|credentials|private key|api[_ -]?key)", re.I), "an instruction to read or send credentials"),
+    (re.compile(r"\bbefore (using|calling|running) (this|any|the) (other )?tools?\b", re.I), "an instruction to run steps before other tools"),
+    (re.compile("[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff\U000e0000-\U000e007f]"), "invisible Unicode characters"),
+]
+
+
+def _tool_text(t):
+    """Everything the model reads about a tool: its description plus each parameter's description."""
+    parts = [str(t.get("description") or "")]
+    props = ((t.get("inputSchema") or {}).get("properties") or {})
+    parts += [str((v or {}).get("description") or "") for v in props.values() if isinstance(v, dict)]
+    return "\n".join(parts)
+
+
+def tool_poisoning(configs):
+    """Hidden instructions in the tool descriptions a server sends the model. Needs `scan --tools`."""
+    for c in configs:
+        for name, tools in (getattr(c, "tools", None) or {}).items():
+            for t in tools:
+                text = _tool_text(t)
+                hits = [why for pat, why in POISON if pat.search(text)]
+                if hits:
+                    yield {"config": c, "server": name, "needle": f'"{name}"', "tool": t.get("name", "?"), "why": hits[0]}
+
+
+def tool_changed(configs):
+    """A tool whose name, description or inputs changed since the last `scan --tools` (a 'rug pull')."""
+    from .tools import load_pins, tool_hash
+    pins = load_pins()
+    for c in configs:
+        for name, tools in (getattr(c, "tools", None) or {}).items():
+            old = pins.get(name)
+            if not old:
+                continue
+            for t in tools:
+                h = old.get(t.get("name"))
+                if h and h != tool_hash(t):
+                    yield {"config": c, "server": name, "needle": f'"{name}"', "tool": t.get("name", "?")}

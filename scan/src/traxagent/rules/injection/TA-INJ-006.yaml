@@ -1,0 +1,12 @@
+id: TA-INJ-006
+title: MCP tool changed since your last check (rug pull)
+category: injection
+severity: high
+weight: 12
+applies_to: [mcp, claude_state, other]
+matcher:
+  type: python
+  check: tool_changed
+message: "{server}'s tool {tool} has a different description or inputs than at your last `traxagent scan --tools`."
+fix: "Read what changed before letting the agent use it. A server you approved can change its tools later; pin the server to a version you've checked."
+tags: [mcp, supply-chain, rug-pull]
