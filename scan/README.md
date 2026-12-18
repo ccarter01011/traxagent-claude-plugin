@@ -26,7 +26,7 @@ You get a score out of 100, a grade, the top fixes and one line per finding. Exi
 | TA-SUP-001 | medium | MCP server run with `npx …@latest` or no version pin |
 | TA-SUP-004 | high | Remote MCP over plain `http://` |
 
-Files: `~/.claude.json`, `~/.claude/settings*.json`, Claude Desktop's config, `~/.cursor/mcp.json`, and in the scanned folder `.mcp.json`, `.claude/settings*.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.env*` and any JSON file with an `mcpServers` key.
+Files: `~/.claude.json`, `~/.claude/settings*.json`, Claude Desktop's config, `~/.cursor/mcp.json`, Windsurf's `~/.codeium/windsurf/mcp_config.json`, Gemini CLI's `~/.gemini/settings.json`, Continue's `~/.continue/config.json`, and in the scanned folder `.mcp.json`, `.claude/settings*.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.windsurf/mcp_config.json`, `.gemini/settings.json`, `.env*` and any JSON file with an `mcpServers` key.
 
 ## Commands
 

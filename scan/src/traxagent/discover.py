@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 MAX_BYTES = 2 * 1024 * 1024
 SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "__pycache__", "dist", "build", ".next", ".tox", "site-packages"}
 # shortcut: fixed skip list instead of full .gitignore parsing; upgrade when users report noise from ignored folders
-PROJECT_NAMES = {".mcp.json", "claude_desktop_config.json", "mcp.json"}
+PROJECT_NAMES = {".mcp.json", "claude_desktop_config.json", "mcp.json", "mcp_config.json"}
 
 
 @dataclass
@@ -23,7 +23,10 @@ class Config:
 
 def global_paths(home):
     out = [os.path.join(home, ".claude.json"), os.path.join(home, ".claude", "settings.json"),
-           os.path.join(home, ".claude", "settings.local.json"), os.path.join(home, ".cursor", "mcp.json")]
+           os.path.join(home, ".claude", "settings.local.json"), os.path.join(home, ".cursor", "mcp.json"),
+           os.path.join(home, ".codeium", "windsurf", "mcp_config.json"),   # Windsurf
+           os.path.join(home, ".gemini", "settings.json"),                  # Gemini CLI
+           os.path.join(home, ".continue", "config.json")]                  # Continue
     if sys.platform == "darwin":
         out.append(os.path.join(home, "Library", "Application Support", "Claude", "claude_desktop_config.json"))
     else:
@@ -33,7 +36,9 @@ def global_paths(home):
 
 def _wanted(rel, name):
     parts = rel.replace("\\", "/").split("/")
-    if name in PROJECT_NAMES and (name != "mcp.json" or (len(parts) > 1 and parts[-2] in (".cursor", ".vscode"))):
+    if name in PROJECT_NAMES and (name != "mcp.json" or (len(parts) > 1 and parts[-2] in (".cursor", ".vscode", ".windsurf"))):
+        return True
+    if len(parts) > 1 and parts[-2] == ".gemini" and name == "settings.json":
         return True
     if len(parts) > 1 and parts[-2] == ".claude" and name.startswith("settings") and name.endswith(".json"):
         return True
@@ -42,7 +47,7 @@ def _wanted(rel, name):
 
 def project_paths(root):
     for d, dirs, files in os.walk(root):
-        dirs[:] = [x for x in dirs if x not in SKIP_DIRS and not (x.startswith(".") and x not in (".claude", ".cursor", ".vscode"))]
+        dirs[:] = [x for x in dirs if x not in SKIP_DIRS and not (x.startswith(".") and x not in (".claude", ".cursor", ".vscode", ".gemini", ".windsurf"))]
         for name in files:
             p = os.path.join(d, name)
             rel = os.path.relpath(p, root)

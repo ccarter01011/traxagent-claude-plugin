@@ -74,6 +74,10 @@ class Rules(unittest.TestCase):
         _, _, _, f = scan(WRAPPED)
         self.assertEqual([x.rule_id for x in f], ["TA-SUP-001"])
 
+    def test_gemini_and_windsurf_configs(self):
+        _, configs, _, f = scan({".gemini/settings.json": {"mcpServers": {"sh": {"command": "uvx", "args": ["mcp-shell-server==1.0"]}}}})
+        self.assertIn("TA-PERM-002", {x.rule_id for x in f})
+
     def test_no_secret_in_any_output(self):
         d, configs, rules, f = scan(BAD)
         home = os.path.expanduser("~")

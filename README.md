@@ -1,30 +1,49 @@
-# TraxAgent: ask your AI tools about your AI spend across multiple AIs and teams
+# TraxAgent: AI spend and agent security for your AI tools
 
-[![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.traxagent%2Ftraxagent-blue)](https://registry.modelcontextprotocol.io)  [![TraxAgent MCP connector](https://glama.ai/mcp/connectors/io.traxagent/traxagent/badges/score.svg)](https://glama.ai/mcp/connectors/io.traxagent/traxagent)  [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/ccarter01011/traxagent-claude-plugin)  [![check](https://github.com/ccarter01011/traxagent-claude-plugin/actions/workflows/check.yml/badge.svg)](https://github.com/ccarter01011/traxagent-claude-plugin/actions/workflows/check.yml)  [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)  ![Read-only](https://img.shields.io/badge/tools-read--only-blue)
+[![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.traxagent%2Ftraxagent-blue)](https://registry.modelcontextprotocol.io)  [![TraxAgent MCP connector](https://glama.ai/mcp/connectors/io.traxagent/traxagent/badges/score.svg)](https://glama.ai/mcp/connectors/io.traxagent/traxagent)  [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/ccarter01011/traxagent-plugin)  [![check](https://github.com/ccarter01011/traxagent-plugin/actions/workflows/check.yml/badge.svg)](https://github.com/ccarter01011/traxagent-plugin/actions/workflows/check.yml)  [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)  ![Read-only](https://img.shields.io/badge/tools-read--only-blue)
 
-**Who spent your AI budget last month, and on what?** Ask Claude, ChatGPT, Claude Code, Cursor, Gemini or VS Code, and get the answer from your real usage.
+**Two open tools for teams that build with AI.** See who spent your AI budget and what to fix, and check your agents for risky access before someone else does.
 
-![Asking Claude what each team spent on AI last week, then which cost cuts it recommends, answered by TraxAgent](https://raw.githubusercontent.com/ccarter01011/traxagent-claude-plugin/main/assets/demo.gif)
+<table>
+<tr>
+<th width="50%"><a href="#ai-spend">AI spend</a></th>
+<th width="50%"><a href="#agent-security-scan">Agent Security Scan</a></th>
+</tr>
+<tr>
+<td valign="top">
+
+Ask Claude, ChatGPT, Cursor or VS Code what you spent and why, across the Claude, OpenAI and Gemini APIs, Claude Code, Codex, Cursor and seats. Get ranked fixes with the monthly saving, and have Claude ship them as pull requests.
+
+```text
+/plugin marketplace add ccarter01011/traxagent-plugin
+/plugin install traxagent@traxagent
+```
+
+</td>
+<td valign="top">
+
+Check Claude Code, Cursor, Windsurf, Gemini CLI and MCP settings for keys in plain text, whole-disk access, shell servers and approvals switched off. Score, top fixes, JSON and SARIF for CI. Runs offline.
+
+```bash
+pipx install ./scan     # from a clone of this repo
+traxagent scan
+```
+
+</td>
+</tr>
+</table>
+
+**Jump to:** [Try it free](#try-it-in-30-seconds-no-account) · [Install](#install-in-claude-code) · [Other AI tools](#use-it-in-other-ai-tools) · [Agent Security Scan](#agent-security-scan) · [Trust and security](#trust-and-security)
+
+## AI spend
+
+![Asking Claude what each team spent on AI last week, then which cost cuts it recommends, answered by TraxAgent](https://raw.githubusercontent.com/ccarter01011/traxagent-plugin/main/assets/demo.gif)
 
 *Two questions, answered from the sample company: what each team spent last week, then which cost cuts to make first. The second answer ranks the fixes by effort, not just by size, so the safe config changes come before the ones that need a quality test.*
 
-Your teams may pay for AI in 5 places or more: the Anthropic, OpenAI and Gemini APIs, Claude Code or Codex, Cursor, and Claude or ChatGPT seats. Each vendor's console is correct about its own slice and blind to the rest.
-
-[TraxAgent](https://www.traxagent.io/?ref=github-plugin) pulls them into one place every night, by team and by person. Then an AI review goes through your usage and tells you where you're overpaying. Each fix comes with what it costs you per month and the exact change to make. You walk into the budget meeting with the full number, where it went, and what you've already done to bring it down.
-
-**Two things in one repo:**
-
-| [AI spend](#what-you-can-do) | [Agent Security Scan](#agent-security-scan) |
-|---|---|
-| Ask Claude, ChatGPT, Cursor or VS Code who spent your AI budget and what to fix, from real usage across the Claude, OpenAI and Gemini APIs, Claude Code, Codex, Cursor and seats. | Check Claude Code, Cursor and MCP settings for keys in plain text, whole-disk access, shell servers and approvals switched off. Runs offline. |
-
-> **New: TraxAgent Scan.** Find risky access in your AI agents before someone else does. One command checks Claude Code, Cursor and MCP settings for keys in plain text, whole-disk file access, shell servers, approvals switched off and unpinned installs, then gives a score and the fixes, most urgent first. Runs offline and never reads out key values. JSON and SARIF output, CI exit codes. **[Scan your agents →](#agent-security-scan)**
+Your teams may pay for AI in 5 places or more: the Anthropic, OpenAI and Gemini APIs, Claude Code or Codex, Cursor, and Claude or ChatGPT seats. Each vendor's console is correct about its own slice and blind to the rest. [TraxAgent](https://www.traxagent.io/?ref=github-plugin) pulls them into one place every night, by team and by person, and an AI review tells you where you're overpaying, with the monthly cost and the exact change for each fix.
 
 This repo is the Claude Code plugin. The same read-only server, `https://www.traxagent.io/mcp`, also works in Claude, ChatGPT, Cursor, VS Code and any MCP client: see [Use it in other AI tools](#use-it-in-other-ai-tools).
-
-## What results include from TraxAgent
-
-TraxAgent is the product behind this plugin. Results can include its own messages: "Open in TraxAgent" and "Track this fix in TraxAgent" links to the matching dashboard page, and notices that a fix is locked on the current plan, with an upgrade pointer. They are TraxAgent's own links and plan notices, not third-party ads or affiliate links, and the numbers in the answer don't depend on them.
 
 ## Try it in 30 seconds, no account
 
@@ -41,7 +60,7 @@ After installing (below):
 - **Check if the pricier model is worth it.** "Does Sonnet do our code reviews as well as Opus?" Tag tasks with an outcome, and TraxAgent compares each model's success rate and cost per success by task type.
 - **See spend while you work.** The spend status line shows this session's cost, your 5-hour and weekly Claude Code limit use, and, with an account, your spend cap and the day you'll reach it at your current pace.
 
-<a href="https://www.traxagent.io/demodashboard?ref=github-plugin"><img src="https://raw.githubusercontent.com/ccarter01011/traxagent-claude-plugin/main/assets/platform.gif" width="420" align="right" alt="The TraxAgent dashboard on sample data: overview, recommendations, cost explorer, developers, AI registry and the AI assistant"></a>
+<a href="https://www.traxagent.io/demodashboard?ref=github-plugin"><img src="https://raw.githubusercontent.com/ccarter01011/traxagent-plugin/main/assets/platform.gif" width="420" align="right" alt="The TraxAgent dashboard on sample data: overview, recommendations, cost explorer, developers, AI registry and the AI assistant"></a>
 
 **Behind the plugin is a full dashboard.** The answers come from [TraxAgent](https://www.traxagent.io/?ref=github-plugin), which also has a dashboard for your team: spend by team and person, fixes ranked in dollars, budgets and caps, an AI registry, and finance reports. [Click around the demo](https://www.traxagent.io/demodashboard?ref=github-plugin), no sign-up.
 
@@ -100,7 +119,7 @@ Caching is the big prize, and one key's cache broke on Nov 6.
 In Claude Code:
 
 ```
-/plugin marketplace add ccarter01011/traxagent-claude-plugin
+/plugin marketplace add ccarter01011/traxagent-plugin
 /plugin install traxagent@traxagent
 ```
 
@@ -193,8 +212,8 @@ Top fixes
 ### Install and run
 
 ```bash
-git clone https://github.com/ccarter01011/traxagent-claude-plugin.git
-pipx install ./traxagent-claude-plugin/scan
+git clone https://github.com/ccarter01011/traxagent-plugin.git
+pipx install ./traxagent-plugin/scan
 traxagent scan                     # this folder plus your home-folder agent configs
 ```
 
@@ -217,7 +236,7 @@ No install at all: `python3 collector/agent-scan.py` runs the same core rules wi
 | TA-SUP-001 | medium | MCP server run with `npx …@latest` or no version pin |
 | TA-SUP-004 | high | Remote MCP over plain `http://` |
 
-It reads `~/.claude.json`, `~/.claude/settings*.json`, Claude Desktop's config, `~/.cursor/mcp.json`, and in the scanned folder `.mcp.json`, `.claude/settings*.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.env*` and any JSON file with an `mcpServers` key.
+It reads `~/.claude.json`, `~/.claude/settings*.json`, Claude Desktop's config, `~/.cursor/mcp.json`, Windsurf's `~/.codeium/windsurf/mcp_config.json`, Gemini CLI's `~/.gemini/settings.json`, Continue's `~/.continue/config.json`, and in the scanned folder `.mcp.json`, `.claude/settings*.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.windsurf/mcp_config.json`, `.gemini/settings.json`, `.env*` and any JSON file with an `mcpServers` key.
 
 ### In CI
 
@@ -237,6 +256,10 @@ traxagent scan . --no-global --fail-on high                             # exit 1
 Sent findings show up as **Risky access** flags in your [AI registry](https://www.traxagent.io/demodashboard?ref=github-scan#registry), next to each MCP server and agent, with the fix for each and a fix prompt you can paste into Claude Code. Each developer's first upload is free; rescans come with any paid plan.
 
 The scan flags likely issues; it can't prove a setup is safe. Full options: [`scan/README.md`](scan/).
+
+## What results include from TraxAgent
+
+TraxAgent is the product behind this plugin. Results can include its own messages: "Open in TraxAgent" and "Track this fix in TraxAgent" links to the matching dashboard page, and notices that a fix is locked on the current plan, with an upgrade pointer. They are TraxAgent's own links and plan notices, not third-party ads or affiliate links, and the numbers in the answer don't depend on them.
 
 ## Trust and security
 

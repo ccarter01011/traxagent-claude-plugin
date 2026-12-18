@@ -23,7 +23,7 @@
   "privacyPolicyUrl": "https://www.traxagent.io/privacy",
   "displayName": "TraxAgent",
   "supportUrl": "mailto:support@traxagent.io",
-  "repository": "https://github.com/ccarter01011/traxagent-claude-plugin",
+  "repository": "https://github.com/ccarter01011/traxagent-plugin",
   "documentationUrl": "https://www.traxagent.io/integrations",
   "termsOfServiceUrl": "https://www.traxagent.io/terms"
 }

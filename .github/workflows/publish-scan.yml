@@ -1,7 +1,7 @@
 # Publishes TraxAgent Scan (scan/) to PyPI when a GitHub release tagged scan-vX.Y.Z is published.
 # Uses PyPI trusted publishing: no token is stored. One-time setup on pypi.org (by the account owner):
 #   Your projects → Publishing → Add a pending publisher → GitHub
-#   owner ccarter01011, repo traxagent-claude-plugin, workflow publish-scan.yml, environment pypi
+#   owner ccarter01011, repo traxagent-plugin, workflow publish-scan.yml, environment pypi
 name: publish-scan
 
 on:
