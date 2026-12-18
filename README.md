@@ -219,7 +219,7 @@ Findings
 
 | | **Install it** (recommended) | **Quick look** |
 |---|---|---|
-| Checks | All 21, plus `traxagent rules update` for new ones | A smaller core set |
+| Checks | All 23, plus `traxagent rules update` for new ones | A smaller core set |
 | Needs | Python 3.9+ and git, no admin rights | Python 3 only |
 | Trust | Open source you can read before running; it only changes when you update | Runs whatever traxagent.io serves at that moment |
 | Extras | `explain`, JSON and SARIF output, CI exit codes, `connect` | `--send` to your registry |
@@ -282,6 +282,8 @@ It looks for the vulnerabilities attackers use against AI agents: credential exp
 | TA-SUP-004 | high | Remote MCP over plain `http://` |
 | TA-SUP-005 | high | MCP server started with `curl … \| sh` |
 | TA-SUP-006 | medium | MCP server reached through a public tunnel (ngrok, trycloudflare) |
+| TA-SUP-007 | critical | MCP server package reported as malicious (for example `postmark-mcp`) |
+| TA-SUP-008 | high | Package name a letter or two off a well-known MCP server (typo-squat) |
 
 It reads `~/.claude.json`, `~/.claude/settings*.json`, Claude Desktop's config, `~/.cursor/mcp.json`, Windsurf's `~/.codeium/windsurf/mcp_config.json`, Gemini CLI's `~/.gemini/settings.json`, Continue's `~/.continue/config.json`, and in the scanned folder `.mcp.json`, `.claude/settings*.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.windsurf/mcp_config.json`, `.gemini/settings.json`, `.env*` and any JSON file with an `mcpServers` key.
 
@@ -323,7 +325,7 @@ More detail: [Security](https://www.traxagent.io/security?ref=github-plugin) · 
 |---|---|
 | `/spend-audit` command | Local Claude Code cost report from your session logs. No account, nothing sent |
 | `/connect-local` command | Connect TraxAgent without handing over an admin key: [`collector/traxagent_sync.py`](collector/) (in this repository, outside the plugin folder) reads your Anthropic and OpenAI usage on your computer and sends only counts and dollars, with an upload token. Plain Python, standard library only; add `--dry-run` to read the file before anything is sent |
-| [`scan/`](scan/) | TraxAgent Scan CLI (`traxagent scan`): 21 YAML rules for keys, permissions, injection paths and unpinned servers, with text, JSON and SARIF output and CI exit codes. Python, PyYAML only |
+| [`scan/`](scan/) | TraxAgent Scan CLI (`traxagent scan`): 23 YAML rules for keys, permissions, injection paths and unpinned servers, with text, JSON and SARIF output and CI exit codes. Python, PyYAML only |
 | [`collector/agent-scan.py`](collector/) | Local risky-access scan of Claude Code, Cursor and MCP settings. Runs offline; `--send` adds redacted findings (rule ids and names, never values) to your AI registry |
 | `ai-spend-demo` MCP server | The same tools on a sample company, no sign-in |
 | `ai-spend` MCP server | Read-only tools: `get_spend_summary`, `get_spend`, `get_people_spend`, `list_fixes`, `get_fix_prompt`, `get_task_quality`, `get_ai_registry`, `list_api_keys`, `check_ship_policy` |

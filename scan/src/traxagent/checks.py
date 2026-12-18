@@ -116,14 +116,57 @@ def injection_path(configs):
             yield {"config": c, "server": name, "needle": f'"{name}"', "writers": what}
 
 
+def _package(spec):
+    """(package as written, runner) for servers started by npx/uvx/bunx/pnpm dlx, else ("", runner)."""
+    cmd, args = launch(spec)
+    cmd = os.path.basename(cmd)
+    if cmd in ("npx", "bunx", "pnpx", "uvx") or (cmd in ("pnpm", "yarn") and "dlx" in args):
+        return next((x for x in args if not x.startswith("-") and x != "dlx"), ""), cmd
+    return "", cmd
+
+
+def _bare(pkg):
+    """Package name without its version: @scope/name@1.2 -> @scope/name, name==1.2 -> name."""
+    return re.sub(r"(?<=.)@[^/]*$|==.*$", "", pkg).lower()
+
+
 def unpinned(configs):
     for c, name, spec in _servers(configs):
-        cmd, args = launch(spec)
-        cmd = os.path.basename(cmd)
-        if cmd in ("npx", "bunx", "pnpx", "uvx") or (cmd in ("pnpm", "yarn") and "dlx" in args):
-            pkg = next((x for x in args if not x.startswith("-") and x != "dlx"), "")
-            if pkg and (pkg.endswith("@latest") or not re.search(r".@\d|==\d", pkg)):
-                yield {"config": c, "server": name, "needle": pkg, "package": pkg.replace("@latest", ""), "runner": cmd}
+        pkg, cmd = _package(spec)
+        if pkg and (pkg.endswith("@latest") or not re.search(r".@\d|==\d", pkg)):
+            yield {"config": c, "server": name, "needle": pkg, "package": pkg.replace("@latest", ""), "runner": cmd}
+
+
+def known_bad_package(configs, packages=None):
+    """An MCP server package reported as malicious. The list lives in the rule's args, so the feed can add names."""
+    bad = {k.lower(): v for k, v in (packages or {}).items()}
+    for c, name, spec in _servers(configs):
+        pkg, _ = _package(spec)
+        why = bad.get(_bare(pkg)) if pkg else None
+        if why:
+            yield {"config": c, "server": name, "needle": pkg, "package": _bare(pkg), "why": why}
+
+
+def _distance(a, b):
+    row = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        prev, row[0] = row[0], i
+        for j, y in enumerate(b, 1):
+            prev, row[j] = row[j], min(row[j] + 1, row[j - 1] + 1, prev + (x != y))
+    return row[-1]
+
+
+def lookalike_package(configs, official=None):
+    """A package one or two letters off a well-known MCP server's name: the typo-squat pattern."""
+    names = [o.lower() for o in official or []]
+    for c, name, spec in _servers(configs):
+        pkg, _ = _package(spec)
+        bare = _bare(pkg) if pkg else ""
+        if len(bare) < 8 or bare in names:
+            continue
+        near = next((o for o in names if _distance(bare, o) <= 2), None)
+        if near:
+            yield {"config": c, "server": name, "needle": pkg, "package": bare, "official": near}
 
 
 def secrets_beside_fetch(configs):

