@@ -32,7 +32,12 @@ Check Claude Code, Cursor, Windsurf, Gemini CLI and MCP settings for keys in pla
 <details open>
 <summary><h2>AI spend</h2></summary>
 
-<a href="https://raw.githubusercontent.com/ccarter01011/traxagent-plugin/main/assets/demo.gif" title="Open full size"><img src="https://raw.githubusercontent.com/ccarter01011/traxagent-plugin/main/assets/demo.gif" width="440" alt="Asking Claude what each team spent on AI last week, then which cost cuts it recommends, answered by TraxAgent"></a><br><sub><a href="https://raw.githubusercontent.com/ccarter01011/traxagent-plugin/main/assets/demo.gif">＋ Click to enlarge</a></sub>
+<a href="https://raw.githubusercontent.com/ccarter01011/traxagent-plugin/main/assets/demo.gif" title="Open full size"><img src="https://raw.githubusercontent.com/ccarter01011/traxagent-plugin/main/assets/demo.gif" width="440" alt="Asking Claude what each team spent on AI last week, then which cost cuts it recommends, answered by TraxAgent"></a>
+<details><summary><b>＋ Enlarge</b> (click again to close ✕)</summary>
+
+<img src="https://raw.githubusercontent.com/ccarter01011/traxagent-plugin/main/assets/demo.gif" width="100%" alt="Asking Claude what each team spent on AI last week, enlarged">
+
+</details>
 
 *Two questions, answered from the sample company: what each team spent last week, then which cost cuts to make first. The second answer ranks the fixes by effort, not just by size, so the safe config changes come before the ones that need a quality test.*
 
@@ -57,7 +62,13 @@ After installing (below):
 
 <a href="https://raw.githubusercontent.com/ccarter01011/traxagent-plugin/main/assets/platform.gif" title="Open full size"><img src="https://raw.githubusercontent.com/ccarter01011/traxagent-plugin/main/assets/platform.gif" width="300" align="right" alt="The TraxAgent dashboard on sample data: overview, recommendations, cost explorer, developers, AI registry and the AI assistant"></a>
 
-**Behind the plugin is a full dashboard.** <sub>[＋ Enlarge the preview](https://raw.githubusercontent.com/ccarter01011/traxagent-plugin/main/assets/platform.gif) · [open the live demo](https://www.traxagent.io/demodashboard?ref=github-plugin)</sub> The answers come from [TraxAgent](https://www.traxagent.io/?ref=github-plugin), which also has a dashboard for your team: spend by team and person, fixes ranked in dollars, budgets and caps, an AI registry, and finance reports. [Click around the demo](https://www.traxagent.io/demodashboard?ref=github-plugin), no sign-up.
+**Behind the plugin is a full dashboard.** <sub>[Open the live demo](https://www.traxagent.io/demodashboard?ref=github-plugin)</sub> The answers come from [TraxAgent](https://www.traxagent.io/?ref=github-plugin), which also has a dashboard for your team: spend by team and person, fixes ranked in dollars, budgets and caps, an AI registry, and finance reports. [Click around the demo](https://www.traxagent.io/demodashboard?ref=github-plugin), no sign-up.
+
+<details><summary><b>＋ Enlarge the dashboard preview</b> (click again to close ✕)</summary>
+
+<img src="https://raw.githubusercontent.com/ccarter01011/traxagent-plugin/main/assets/platform.gif" width="100%" alt="The TraxAgent dashboard on sample data, enlarged">
+
+</details>
 
 <br clear="right">
 
