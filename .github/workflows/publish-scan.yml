@@ -1,0 +1,47 @@
+# Publishes TraxAgent Scan (scan/) to PyPI when a GitHub release tagged scan-vX.Y.Z is published.
+# Uses PyPI trusted publishing: no token is stored. One-time setup on pypi.org (by the account owner):
+#   Your projects → Publishing → Add a pending publisher → GitHub
+#   owner ccarter01011, repo traxagent-claude-plugin, workflow publish-scan.yml, environment pypi
+name: publish-scan
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  build:
+    if: startsWith(github.event.release.tag_name, 'scan-v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tag matches the package version
+        working-directory: scan
+        run: |
+          v=$(python -c "import re;print(re.search(r'__version__ = \"(.+?)\"', open('src/traxagent/__init__.py').read()).group(1))")
+          test "scan-v$v" = "${{ github.event.release.tag_name }}" || { echo "Tag ${{ github.event.release.tag_name }} doesn't match version $v"; exit 1; }
+      - name: Test
+        working-directory: scan
+        run: pip install pyyaml && python -m unittest discover -s tests
+      - name: Build
+        working-directory: scan
+        run: pip install build && python -m build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: scan/dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
