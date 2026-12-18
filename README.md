@@ -249,11 +249,11 @@ curl -fsSL https://www.traxagent.io/agent-scan.py | python3 -
 3. Scope or remove the servers and permissions it flagged. `traxagent explain TA-PERM-002` says why each one matters.
 4. Run `traxagent scan --tools` to also check your MCP servers' tool descriptions for hidden instructions (tool poisoning). It starts each local server, so it's opt-in.
 5. Run it again until the score clears. New checks arrive automatically once a week; `traxagent rules update` gets them right away.
-6. Optional: `traxagent connect` sends findings (rule ids, never key values) to your [AI registry](https://www.traxagent.io/demodashboard#registry), where Claude Code can fix them all from one prompt.
+6. Optional: `traxagent connect` sends findings (rule ids, never key values) to your [AI registry](https://www.traxagent.io/demodashboard#registry), where your coding agent (Claude Code, Codex, Cursor or another) can fix them all from one prompt.
 
 **Need your admin?** No. It needs no admin rights, only reads config files. Once a week it downloads the public rules file (it sends nothing about your computer; `--no-update` or `TRAXAGENT_NO_UPDATE=1` turns it off). Nothing else goes online unless you run `connect`. Your company's policy on open-source tools still applies.
 
-**Is the scan AI?** No, on purpose: fixed, open checks give the same result every time and send nothing to a model. AI comes in at the fix, where Claude Code makes the changes for you to review.
+**Is the scan AI?** No, on purpose: fixed, open checks give the same result every time and send nothing to a model. AI comes in at the fix, where the coding agent you already use makes the changes for you to review.
 
 ### What it checks
 
@@ -302,7 +302,7 @@ traxagent scan . --no-global --fail-on high                             # exit 1
 
 ### In TraxAgent
 
-Sent findings show up as **Risky access** flags in your [AI registry](https://www.traxagent.io/demodashboard?ref=github-scan#registry), next to each MCP server and agent, with the fix for each and a fix prompt you can paste into Claude Code. Each developer's first upload is free; rescans come with any paid plan.
+Sent findings show up as **Risky access** flags in your [AI registry](https://www.traxagent.io/demodashboard?ref=github-scan#registry), next to each MCP server and agent, with the fix for each and a fix prompt you can paste into Claude Code, Codex, Cursor or any coding agent. Each developer's first upload is free; rescans come with any paid plan.
 
 The scan flags likely issues; it can't prove a setup is safe. Full options: [`scan/README.md`](scan/).
 
