@@ -248,10 +248,10 @@ curl -fsSL https://www.traxagent.io/agent-scan.py | python3 -
 2. Found a key? Move it to an environment variable or your keychain, then rotate it: anyone who saw the file has it.
 3. Scope or remove the servers and permissions it flagged. `traxagent explain TA-PERM-002` says why each one matters.
 4. Run `traxagent scan --tools` to also check your MCP servers' tool descriptions for hidden instructions (tool poisoning). It starts each local server, so it's opt-in.
-5. Run it again until the score clears. Run `traxagent rules update` now and then for new checks.
+5. Run it again until the score clears. New checks arrive automatically once a week; `traxagent rules update` gets them right away.
 6. Optional: `traxagent connect` sends findings (rule ids, never key values) to your [AI registry](https://www.traxagent.io/demodashboard#registry), where Claude Code can fix them all from one prompt.
 
-**Need your admin?** No. It needs no admin rights, only reads config files, and makes no network calls unless you run `connect` or `rules update`. Your company's policy on open-source tools still applies.
+**Need your admin?** No. It needs no admin rights, only reads config files. Once a week it downloads the public rules file (it sends nothing about your computer; `--no-update` or `TRAXAGENT_NO_UPDATE=1` turns it off). Nothing else goes online unless you run `connect`. Your company's policy on open-source tools still applies.
 
 **Is the scan AI?** No, on purpose: fixed, open checks give the same result every time and send nothing to a model. AI comes in at the fix, where Claude Code makes the changes for you to review.
 

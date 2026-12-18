@@ -200,10 +200,39 @@ class StaleRulesTest(unittest.TestCase):
                 self.assertEqual(cli.rules_age_days(), 20)
                 err = io.StringIO()
                 with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
-                    cli.main(["scan", d, "--no-global", "--fail-on", "none"])
+                    cli.main(["scan", d, "--no-global", "--fail-on", "none", "--no-update"])
                 self.assertIn("20 days old", err.getvalue())
             finally:
                 engine.FEED_PATH = old
+
+
+class AutoUpdateTest(unittest.TestCase):
+    def test_weekly_check_and_opt_out(self):
+        import tempfile, time, types
+        from traxagent import cli, engine
+        calls = []
+        with tempfile.TemporaryDirectory() as d:
+            old_p, old_u = engine.FEED_PATH, cli._update_rules
+            engine.FEED_PATH = os.path.join(d, "cfg", "rules-feed.json")
+            cli._update_rules = lambda url, timeout=20, quiet=False: calls.append((url, timeout, quiet)) or 2  # offline
+            try:
+                a = types.SimpleNamespace(no_update=False)
+                cli.auto_update(a)
+                cli.auto_update(a)  # stamped: no second try this week, even though the first failed
+                self.assertEqual(len(calls), 1)
+                stamp = os.path.join(d, "cfg", "last-rules-check")
+                t = time.time() - 8 * 86400
+                os.utime(stamp, (t, t))
+                cli.auto_update(types.SimpleNamespace(no_update=True))
+                os.environ["TRAXAGENT_NO_UPDATE"] = "1"
+                cli.auto_update(a)
+                del os.environ["TRAXAGENT_NO_UPDATE"]
+                self.assertEqual(len(calls), 1)
+                cli.auto_update(a)
+                self.assertEqual(len(calls), 2)
+                self.assertEqual(calls[0][1:], (5, True))
+            finally:
+                engine.FEED_PATH, cli._update_rules = old_p, old_u
 
 class FeedTest(unittest.TestCase):
     def test_feed_validation_and_merge(self):

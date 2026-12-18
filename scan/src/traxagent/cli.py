@@ -49,7 +49,27 @@ def rules_age_days():
     return int((time.time() - os.path.getmtime(p)) // 86400)
 
 
+def auto_update(a):
+    """Once a week, get new rules before scanning. Off with --no-update or TRAXAGENT_NO_UPDATE=1.
+    Sends only a plain GET for the public rules file: nothing about this computer or its findings."""
+    if getattr(a, "no_update", False) or os.environ.get("TRAXAGENT_NO_UPDATE"):
+        return
+    import time
+    stamp = os.path.join(os.path.dirname(engine.FEED_PATH), "last-rules-check")
+    try:
+        if time.time() - os.path.getmtime(stamp) < 7 * 86400:
+            return
+    except OSError:
+        pass
+    os.makedirs(os.path.dirname(stamp), exist_ok=True)
+    open(stamp, "w").close()  # stamp first, so an offline computer tries once a week, not on every scan
+    import contextlib
+    with contextlib.redirect_stdout(sys.stderr):
+        _update_rules(os.environ.get("TRAXAGENT_RULES_URL", FEED_URL), timeout=5, quiet=True)
+
+
 def cmd_scan(a):
+    auto_update(a)
     rules, configs, findings = _scan(a)
     home = os.path.expanduser("~")
     color = not a.no_color and not a.output and sys.stdout.isatty() and not os.environ.get("NO_COLOR")
@@ -104,17 +124,18 @@ def cmd_rules(a):
     return 0
 
 
-def _update_rules(url):
+def _update_rules(url, timeout=20, quiet=False):
     """Download the rules feed over https, keep only rules this version can run, save it. Only rule data is downloaded, never code."""
     import urllib.request
     if not url.startswith("https://"):
         print("The rules feed must be an https:// URL.", file=sys.stderr)
         return 2
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": f"traxagent/{__version__}"}), timeout=20) as r:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": f"traxagent/{__version__}"}), timeout=timeout) as r:
             feed = json.loads(r.read(2_000_000))
     except Exception as e:  # offline or a bad response: keep the rules already here
-        print(f"Couldn't get rules from {url}: {e}. Keeping the rules you have.", file=sys.stderr)
+        if not quiet:
+            print(f"Couldn't get rules from {url}: {e}. Keeping the rules you have.", file=sys.stderr)
         return 2
     rules = feed.get("rules") if isinstance(feed, dict) else None
     if not isinstance(rules, list):
@@ -207,6 +228,7 @@ def parser():
     s.add_argument("--quiet", action="store_true")
     s.add_argument("--verbose", action="store_true")
     s.add_argument("--no-color", action="store_true")
+    s.add_argument("--no-update", action="store_true", help="don't check for new rules (otherwise checked once a week)")
     s.add_argument("--tools", action="store_true", help="also start each local MCP server and check its tool descriptions for hidden instructions")
     s.set_defaults(fn=cmd_scan)
     i = sub.add_parser("inventory", help="list configs, MCP servers and env var names, no scoring")
