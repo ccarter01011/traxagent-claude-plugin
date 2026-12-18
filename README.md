@@ -12,7 +12,13 @@ Your teams may pay for AI in 5 places or more: the Anthropic, OpenAI and Gemini 
 
 [TraxAgent](https://www.traxagent.io/?ref=github-plugin) pulls them into one place every night, by team and by person. Then an AI review goes through your usage and tells you where you're overpaying. Each fix comes with what it costs you per month and the exact change to make. You walk into the budget meeting with the full number, where it went, and what you've already done to bring it down.
 
-> **New: TraxAgent Scan.** Find risky access in your AI agents before someone else does. One command checks Claude Code, Cursor and MCP settings for keys in plain text, whole-disk file access, shell servers, approvals switched off and unpinned installs, then gives a score and the fixes, most urgent first. Runs offline and never reads out key values. JSON and SARIF output, CI exit codes. **[Scan your agents →](#scan-your-agents-for-risky-access)**
+**Two things in one repo:**
+
+| [AI spend](#what-you-can-do) | [Agent Security Scan](#agent-security-scan) |
+|---|---|
+| Ask Claude, ChatGPT, Cursor or VS Code who spent your AI budget and what to fix, from real usage across the Claude, OpenAI and Gemini APIs, Claude Code, Codex, Cursor and seats. | Check Claude Code, Cursor and MCP settings for keys in plain text, whole-disk access, shell servers and approvals switched off. Runs offline. |
+
+> **New: TraxAgent Scan.** Find risky access in your AI agents before someone else does. One command checks Claude Code, Cursor and MCP settings for keys in plain text, whole-disk file access, shell servers, approvals switched off and unpinned installs, then gives a score and the fixes, most urgent first. Runs offline and never reads out key values. JSON and SARIF output, CI exit codes. **[Scan your agents →](#agent-security-scan)**
 
 This repo is the Claude Code plugin. The same read-only server, `https://www.traxagent.io/mcp`, also works in Claude, ChatGPT, Cursor, VS Code and any MCP client: see [Use it in other AI tools](#use-it-in-other-ai-tools).
 
@@ -169,18 +175,68 @@ For the numbers, the [Claude Ship page](https://www.traxagent.io/demodashboard?r
 | Spend-limit forecast ($840 spent by day 24, $1,500 limit) | Projected month $1,050, stays $450 under |
 | Promo credits ($10,000 claimed 9 days ago, $2,400 used) | Needs $362 a day; at the current pace about **$2,560 expires unused** |
 
-## Scan your agents for risky access
+## Agent Security Scan
 
-`collector/agent-scan.py` checks the Claude Code, Cursor and MCP settings on your computer and flags likely risks: keys written into configs, file access to your whole disk, shell MCP servers, approvals switched off, unpinned `npx …@latest` installs, and web-reading tools that sit next to tools that can write. Plain Python, standard library only, and it runs offline.
+**Find the risky access in your AI agents before someone else does.** Developers' Claude Code, Cursor and MCP settings pile up fast: a key pasted into a config, a filesystem server pointed at `/`, a shell server added for one task, approvals switched off and never switched back. TraxAgent Scan reads those settings on the developer's computer, scores them, and lists the fixes, most urgent first.
 
-```bash
-pipx install ./scan          # TraxAgent Scan CLI: score, top fixes, json and sarif output
-traxagent scan               # this folder plus your home-folder agent configs
+```text
+$ traxagent scan
+TraxAgent Scan 0.1.0: 9 config file(s), 4 MCP server(s)
+Score 62/100 · Grade C  critical 1  high 2
+
+Top fixes
+   1. [TA-SEC-001] Move the key to an environment variable or your OS keychain, then rotate it.
+   2. [TA-PERM-001] Scope the filesystem server to the project folder.
+   3. [TA-PERM-005] Remove bypassPermissions and use allow rules for commands you trust.
 ```
 
-Or, with nothing to install: `python3 collector/agent-scan.py`. Both read the same rules ([`scan/`](scan/) has the full list and options).
+### Install and run
 
-Nothing leaves your computer unless you add `--send`. Then only rule ids, server and setting names, and paths with your home folder shown as `~` go to your TraxAgent AI registry, never key values. Your first scan is free; rescans and drift alerts come with a paid plan. The scan flags likely issues; it can't prove a setup is safe.
+```bash
+git clone https://github.com/ccarter01011/traxagent-claude-plugin.git
+pipx install ./traxagent-claude-plugin/scan
+traxagent scan                     # this folder plus your home-folder agent configs
+```
+
+No install at all: `python3 collector/agent-scan.py` runs the same core rules with the standard library only.
+
+### What it checks
+
+| Rule | Severity | Finds |
+|---|---|---|
+| TA-SEC-001 | critical | AI provider key in plain text (Anthropic, OpenAI, Google, OpenRouter) |
+| TA-SEC-002 | critical | Cloud, code-host or payment key (AWS, GitHub, GitLab, Stripe, Slack) |
+| TA-SEC-003 | high | Literal secret in an MCP `env` or `headers` block |
+| TA-SEC-004 | high | `.env` file not covered by `.gitignore` |
+| TA-PERM-001 | high | Filesystem MCP scoped to `/`, `~` or a drive root |
+| TA-PERM-002 | high | Shell or command-exec MCP server |
+| TA-PERM-004 | high | `"Bash"` or `"Bash(*)"` in Claude Code's allow list |
+| TA-PERM-005 | high | Approvals switched off (`bypassPermissions`) |
+| TA-INJ-001 | critical | A tool that reads outside content beside shell or whole-disk tools |
+| TA-INJ-002 | high | A fetch or browser server holding a key |
+| TA-SUP-001 | medium | MCP server run with `npx …@latest` or no version pin |
+| TA-SUP-004 | high | Remote MCP over plain `http://` |
+
+It reads `~/.claude.json`, `~/.claude/settings*.json`, Claude Desktop's config, `~/.cursor/mcp.json`, and in the scanned folder `.mcp.json`, `.claude/settings*.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.env*` and any JSON file with an `mcpServers` key.
+
+### In CI
+
+```bash
+traxagent scan . --no-global --format sarif --output traxagent.sarif   # upload to GitHub code scanning
+traxagent scan . --no-global --fail-on high                             # exit 1 on a high or critical finding
+```
+
+### Privacy
+
+- **Runs offline.** The scan reads files and never edits them, rotates keys or calls out with a key it finds.
+- **No key values, ever.** Findings carry the rule id, file, line and a fingerprint (the first 12 hex characters of a SHA-256 of the whole value).
+- **You choose what leaves.** `traxagent connect --dry-run` prints the exact payload. `traxagent connect` asks before sending rule ids, server names, paths with your home folder as `~`, and the finding text.
+
+### In TraxAgent
+
+Sent findings show up as **Risky access** flags in your [AI registry](https://www.traxagent.io/demodashboard?ref=github-scan#registry), next to each MCP server and agent, with the fix for each and a fix prompt you can paste into Claude Code. Each developer's first upload is free; rescans come with any paid plan.
+
+The scan flags likely issues; it can't prove a setup is safe. Full options: [`scan/README.md`](scan/).
 
 ## Trust and security
 
