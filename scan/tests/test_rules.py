@@ -184,6 +184,27 @@ class ToolsTest(unittest.TestCase):
         from traxagent import tools
         self.assertIsNone(tools.list_tools({"command": "/nonexistent/server"}))
 
+
+class StaleRulesTest(unittest.TestCase):
+    def test_reminder_after_two_weeks(self):
+        import contextlib, io, tempfile, time
+        from traxagent import cli, engine
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "feed.json")
+            open(p, "w").write("{}")
+            old, engine.FEED_PATH = engine.FEED_PATH, p
+            try:
+                self.assertEqual(cli.rules_age_days(), 0)
+                t = time.time() - 20 * 86400
+                os.utime(p, (t, t))
+                self.assertEqual(cli.rules_age_days(), 20)
+                err = io.StringIO()
+                with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+                    cli.main(["scan", d, "--no-global", "--fail-on", "none"])
+                self.assertIn("20 days old", err.getvalue())
+            finally:
+                engine.FEED_PATH = old
+
 class FeedTest(unittest.TestCase):
     def test_feed_validation_and_merge(self):
         import json, tempfile

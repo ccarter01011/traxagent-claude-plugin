@@ -42,11 +42,21 @@ def _emit(text, out):
         print(text)
 
 
+def rules_age_days():
+    """Days since this computer last got rules: the saved feed, else this install. No network."""
+    import time
+    p = engine.FEED_PATH if os.path.exists(engine.FEED_PATH) else engine.RULES_DIR
+    return int((time.time() - os.path.getmtime(p)) // 86400)
+
+
 def cmd_scan(a):
     rules, configs, findings = _scan(a)
     home = os.path.expanduser("~")
     color = not a.no_color and not a.output and sys.stdout.isatty() and not os.environ.get("NO_COLOR")
     _emit(report.render(a.format, findings, configs, home, rules, color=color, quiet=a.quiet, verbose=a.verbose), a.output)
+    days = rules_age_days()
+    if a.format == "text" and days > 14:
+        print(f"Your rules are {days} days old. Run `traxagent rules update` for checks added since.", file=sys.stderr)
     if a.fail_on == "none":
         return 0
     return 1 if any(ORDER[f.severity] <= ORDER[a.fail_on] for f in findings) else 0
@@ -83,7 +93,7 @@ FEED_URL = "https://www.traxagent.io/scan/rules.json"
 def cmd_rules(a):
     if a.action == "export":  # the feed file the website serves, built from the rules that ship in this package
         rules = sorted(engine.load_rules(feed=False), key=lambda r: r["id"])
-        _emit(json.dumps({"pack": RULE_PACK, "min_version": "0.1.0", "rules": rules}, indent=1, sort_keys=True), a.output)
+        _emit(json.dumps({"pack": RULE_PACK, "updated": __import__("datetime").date.today().isoformat(), "min_version": "0.1.0", "rules": rules}, indent=1, sort_keys=True), a.output)
         return 0
     if a.action == "update":
         return _update_rules(a.url)
