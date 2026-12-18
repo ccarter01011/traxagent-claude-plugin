@@ -1,0 +1,13 @@
+id: TA-PERM-005
+title: Approvals switched off
+category: permissions
+severity: high
+weight: 12
+applies_to: [claude_settings]
+matcher:
+  type: jsonpath
+  path: "$.permissions.defaultMode"
+  pattern: "^bypassPermissions$"
+message: "permissions.defaultMode is bypassPermissions."
+fix: "Remove it and use auto mode or allow rules for the commands you trust."
+tags: [claude-code, permissions]

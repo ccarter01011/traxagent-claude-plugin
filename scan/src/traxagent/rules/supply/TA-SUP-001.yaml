@@ -1,0 +1,12 @@
+id: TA-SUP-001
+title: MCP server installed at whatever version is newest
+category: supply
+severity: medium
+weight: 8
+applies_to: [mcp, claude_state]
+matcher:
+  type: python
+  check: unpinned
+message: "{runner} installs {package} unpinned."
+fix: "Pin a version, for example package@1.4.2, so a bad release can't reach you without you choosing it."
+tags: [supply-chain, mcp]

@@ -1,0 +1,189 @@
+"""traxagent: scan, inventory, explain, rules list, connect, version. Exit codes: 0 clean or below --fail-on, 1 findings at or above it, 2 error."""
+
+import argparse
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+
+from . import RULE_PACK, __version__, discover, engine, report
+from .score import ORDER
+
+FAIL = ("critical", "high", "medium", "low", "none")
+
+
+def _scan(a):
+    if not os.path.isdir(a.path):
+        raise ValueError(f"{a.path} isn't a folder")
+    rules = engine.load_rules(a.rules)
+    if a.disable:
+        off = {x.strip() for x in a.disable.split(",")}
+        rules = [r for r in rules if r["id"] not in off]
+    if a.only:
+        cats = {x.strip() for x in a.only.split(",")}
+        rules = [r for r in rules if r.get("category") in cats]
+    configs = discover.discover(a.path, include_global=not a.no_global, include_project=not a.global_only)
+    return rules, configs, engine.run(configs, rules)
+
+
+def _emit(text, out):
+    if out:
+        with open(out, "w", encoding="utf-8") as f:
+            f.write(text + "\n")
+    else:
+        print(text)
+
+
+def cmd_scan(a):
+    rules, configs, findings = _scan(a)
+    home = os.path.expanduser("~")
+    color = not a.no_color and not a.output and sys.stdout.isatty() and not os.environ.get("NO_COLOR")
+    _emit(report.render(a.format, findings, configs, home, rules, color=color, quiet=a.quiet, verbose=a.verbose), a.output)
+    if a.fail_on == "none":
+        return 0
+    return 1 if any(ORDER[f.severity] <= ORDER[a.fail_on] for f in findings) else 0
+
+
+def cmd_inventory(a):
+    if not os.path.isdir(a.path):
+        raise ValueError(f"{a.path} isn't a folder")
+    configs = discover.discover(a.path, include_global=not a.no_global, include_project=not a.global_only)
+    home = os.path.expanduser("~")
+    for c in configs:
+        print(f"{report._rel(c.path, home)}  ({c.kind})")
+        for name, spec in sorted(c.servers.items()):
+            how = spec.get("url") or " ".join([str(spec.get("command", ""))] + [str(x) for x in spec.get("args") or []][:3])
+            env = sorted((spec.get("env") or {}).keys())
+            print(f"    {name}: {how}" + (f"  env: {', '.join(env)}" if env else ""))
+    return 0
+
+
+def cmd_explain(a):
+    r = next((r for r in engine.load_rules(a.rules) if r["id"].lower() == a.rule_id.lower()), None)
+    if not r:
+        print(f"No rule {a.rule_id}. Run `traxagent rules list`.", file=sys.stderr)
+        return 2
+    print(f"{r['id']} · {r['severity']} · weight {r['weight']}\n{r['title']}\n\nFix: {r.get('fix', '')}")
+    for ref in r.get("references") or []:
+        print(f"See: {ref}")
+    return 0
+
+
+def cmd_rules(a):
+    for r in sorted(engine.load_rules(a.rules), key=lambda r: (ORDER[r["severity"]], r["id"])):
+        print(f"{r['id']:<12} {r['severity']:<9} {r['weight']:>3}  {r['title']}")
+    return 0
+
+
+def payload(findings, configs, email):
+    """What `connect` sends: the shape TraxAgent's /cc/scan accepts. Rule ids, server names, ~ paths and messages; never values."""
+    home = os.path.expanduser("~")
+    return {"email": email, "version": __version__, "servers": len({n for c in configs for n in c.servers}),
+            "server_names": sorted({n for c in configs for n in c.servers})[:100],
+            "findings": [{k: v for k, v in {"rule": f.rule_id, "where": report._rel(f.file, home) + (f":{f.line}" if f.line else ""),
+                                             "server": f.server, "detail": f.message}.items() if v} for f in findings][:200]}
+
+
+def _email():
+    try:
+        with open(os.path.expanduser("~/.claude.json"), encoding="utf-8") as f:
+            return ((json.load(f).get("oauthAccount") or {}).get("emailAddress") or "").lower()
+    except (OSError, ValueError):
+        return ""
+
+
+def cmd_connect(a):
+    _, configs, findings = _scan(a)
+    body = payload(findings, configs, (a.email or _email()).strip().lower())
+    print(json.dumps(body, indent=2))
+    if a.dry_run:
+        print("\nDry run: nothing was sent.")
+        return 0
+    token = os.environ.get("TRAXAGENT_CC_TOKEN", "").strip()
+    if not token:
+        print("Set TRAXAGENT_CC_TOKEN (TraxAgent → Connections → Claude Code) to send.", file=sys.stderr)
+        return 2
+    if not body["email"]:
+        print("Couldn't find your email. Pass --email you@company.com.", file=sys.stderr)
+        return 2
+    if not a.yes and input("\nSend exactly this to TraxAgent? [y/N] ").strip().lower() != "y":
+        print("Not sent.")
+        return 0
+    req = urllib.request.Request(a.url.rstrip("/") + "/cc/scan", data=json.dumps(body).encode(), method="POST",
+                                 headers={"Authorization": "Bearer " + token, "Content-Type": "application/json", "User-Agent": f"traxagent-scan/{__version__}"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            print((json.loads(r.read() or b"{}")).get("message") or "Sent.")
+        return 0
+    except urllib.error.HTTPError as e:
+        try:
+            msg = json.loads(e.read()).get("error")
+        except Exception:
+            msg = None
+        print(f"Not sent ({e.code}): {msg or e.reason}", file=sys.stderr)
+    except urllib.error.URLError as e:
+        print(f"Couldn't reach {a.url}: {e.reason}", file=sys.stderr)
+    return 2
+
+
+def parser():
+    ap = argparse.ArgumentParser(prog="traxagent", description="Flags likely secrets and risky permissions in Claude Code, Cursor and MCP setups. Runs locally.")
+    sub = ap.add_subparsers(dest="cmd")
+
+    def common(p, scan=True):
+        p.add_argument("path", nargs="?", default=".")
+        p.add_argument("--no-global", action="store_true", help="skip home-folder configs")
+        p.add_argument("--global-only", action="store_true", help="scan only home-folder configs")
+        p.add_argument("--rules", help="folder of extra YAML rules")
+        if scan:
+            p.add_argument("--disable", help="rule ids to skip, comma separated")
+            p.add_argument("--only", help="categories to run: secrets,permissions,injection,supply")
+
+    s = sub.add_parser("scan", help="scan a path plus known global configs")
+    common(s)
+    s.add_argument("--format", choices=("text", "json", "sarif"), default="text")
+    s.add_argument("--output", help="write the report to a file")
+    s.add_argument("--fail-on", choices=FAIL, default="high", help="lowest severity that makes the exit code 1 (default high)")
+    s.add_argument("--quiet", action="store_true")
+    s.add_argument("--verbose", action="store_true")
+    s.add_argument("--no-color", action="store_true")
+    s.set_defaults(fn=cmd_scan)
+    i = sub.add_parser("inventory", help="list configs, MCP servers and env var names, no scoring")
+    common(i, scan=False)
+    i.set_defaults(fn=cmd_inventory)
+    e = sub.add_parser("explain", help="why a rule matters and how to fix it")
+    e.add_argument("rule_id")
+    e.add_argument("--rules")
+    e.set_defaults(fn=cmd_explain)
+    r = sub.add_parser("rules", help="rules list")
+    r.add_argument("action", choices=("list",))
+    r.add_argument("--rules")
+    r.set_defaults(fn=cmd_rules)
+    c = sub.add_parser("connect", help="send redacted findings to your TraxAgent AI registry (shows them first)")
+    common(c)
+    c.add_argument("--dry-run", action="store_true", help="print the payload and send nothing")
+    c.add_argument("--email")
+    c.add_argument("--yes", action="store_true", help="skip the confirm prompt")
+    c.add_argument("--url", default="https://www.traxagent.io")
+    c.set_defaults(fn=cmd_connect)
+    v = sub.add_parser("version")
+    v.set_defaults(fn=lambda a: print(f"traxagent {__version__} · rules {RULE_PACK}") or 0)
+    return ap
+
+
+def main(argv=None):
+    ap = parser()
+    a = ap.parse_args(argv)
+    if not getattr(a, "fn", None):
+        ap.print_help()
+        return 0
+    try:
+        return a.fn(a)
+    except (ValueError, OSError) as err:
+        print(f"traxagent: {err}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

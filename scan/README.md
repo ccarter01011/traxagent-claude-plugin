@@ -1,0 +1,59 @@
+# TraxAgent Scan
+
+Flags likely secrets and risky permissions in Claude Code, Cursor and MCP setups. It runs on your computer and sends nothing unless you run `traxagent connect`.
+
+```bash
+pipx install traxagent        # or: uvx traxagent scan
+traxagent scan                # this folder plus your home-folder agent configs
+```
+
+You get a score out of 100, a grade, the top fixes and one line per finding. Exit code 1 means a finding at or above `--fail-on` (default `high`), so it works in CI.
+
+## What it checks (v0.1)
+
+| Rule | Severity | Finds |
+|---|---|---|
+| TA-SEC-001 | critical | AI provider key in plain text (Anthropic, OpenAI, Google, OpenRouter) |
+| TA-SEC-002 | critical | Cloud, code-host or payment key (AWS, GitHub, GitLab, Stripe, Slack) |
+| TA-SEC-003 | high | Literal secret in an MCP `env` or `headers` block |
+| TA-SEC-004 | high | `.env` file not covered by `.gitignore` |
+| TA-PERM-001 | high | Filesystem MCP scoped to `/`, `~` or a drive root |
+| TA-PERM-002 | high | Shell or command-exec MCP server |
+| TA-PERM-004 | high | `"Bash"` or `"Bash(*)"` in Claude Code's allow list |
+| TA-PERM-005 | high | Approvals switched off (`bypassPermissions`) |
+| TA-INJ-001 | critical | A tool that reads outside content beside shell or whole-disk tools |
+| TA-INJ-002 | high | A fetch or browser server holding a key |
+| TA-SUP-001 | medium | MCP server run with `npx …@latest` or no version pin |
+| TA-SUP-004 | high | Remote MCP over plain `http://` |
+
+Files: `~/.claude.json`, `~/.claude/settings*.json`, Claude Desktop's config, `~/.cursor/mcp.json`, and in the scanned folder `.mcp.json`, `.claude/settings*.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.env*` and any JSON file with an `mcpServers` key.
+
+## Commands
+
+```
+traxagent scan [PATH] [--format text|json|sarif] [--output FILE] [--fail-on critical|high|medium|low|none]
+                      [--no-global | --global-only] [--rules DIR] [--disable ID,...] [--only CATEGORY,...] [--quiet] [--verbose]
+traxagent inventory [PATH]      # configs, MCP servers and env var names; no scoring
+traxagent explain TA-PERM-001
+traxagent rules list
+traxagent connect --dry-run     # shows exactly what would be sent; add nothing to send
+traxagent version
+```
+
+`tas` is a short alias for `traxagent`.
+
+## Privacy
+
+- **No raw secrets.** A secret is never stored or printed. Findings carry the rule id, file, line, and a fingerprint: the first 12 hex characters of the SHA-256 of the whole value.
+- **Read only.** The scan never edits files, rotates keys or calls out with a key it finds.
+- **`connect` is the only way off the machine.** It prints the exact payload, asks before sending, and sends rule ids, server names, paths with your home folder as `~`, and the finding text. That text never contains values.
+
+## Rules are YAML
+
+Each rule is one file in `src/traxagent/rules/<category>/`. Matchers are `regex` (line by line), `jsonpath` (`$`, `.key`, `.*`, `[*]`), or `python` (a named function in `checks.py`, for checks across several files). Add your own with `--rules DIR`. To suppress a finding, put `# traxagent:ignore TA-SEC-001` on the line itself or the line above it.
+
+## Limits
+
+This is a risk scanner. It flags likely issues and can't prove a setup is safe. Folders such as `node_modules` and `.venv` are skipped, but `.gitignore` itself isn't read yet.
+
+MIT · Iter8.42 AI Labs · [TraxAgent](https://www.traxagent.io)

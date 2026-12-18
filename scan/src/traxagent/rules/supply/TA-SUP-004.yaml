@@ -1,0 +1,13 @@
+id: TA-SUP-004
+title: Remote MCP over plain http
+category: supply
+severity: high
+weight: 10
+applies_to: [mcp, claude_state]
+matcher:
+  type: jsonpath
+  path: "$.mcpServers.*.url"
+  pattern: "^http://(?!localhost|127\\.0\\.0\\.1|\\[::1\\])"
+message: "{server} connects over http://, so its traffic and any token can be read on the network."
+fix: "Use the server's https:// address."
+tags: [supply-chain, mcp]

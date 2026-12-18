@@ -1,0 +1,12 @@
+id: TA-PERM-002
+title: Unrestricted shell or command-exec MCP server
+category: permissions
+severity: high
+weight: 15
+applies_to: [mcp, claude_state]
+matcher:
+  type: python
+  check: shell_server
+message: "{server} can run any shell command."
+fix: "Remove it, or limit it to an allowlist of commands. Claude Code already runs commands with per-command approval."
+tags: [mcp, shell]

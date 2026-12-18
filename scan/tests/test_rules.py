@@ -1,0 +1,108 @@
+"""Every rule fires on a known-bad setup and stays quiet on a known-good one; no secret value reaches any output."""
+
+import json
+import os
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+from traxagent import cli, discover, engine, report  # noqa: E402
+from traxagent.score import score  # noqa: E402
+
+ANT = "sk-ant-api03-" + "Q" * 40          # fake keys, built at runtime so nothing key-shaped is committed
+GH = "ghp_" + "Z" * 36
+OPAQUE = "x9" * 20
+
+
+def write(root, rel, data):
+    p = os.path.join(root, rel)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w") as f:
+        f.write(data if isinstance(data, str) else json.dumps(data, indent=1))
+
+
+BAD = {
+    ".claude/settings.json": {"permissions": {"allow": ["Bash", "Read"], "defaultMode": "bypassPermissions"}},
+    ".mcp.json": {"mcpServers": {
+        "fs": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem@1.0.0", "/"]},
+        "term": {"command": "uvx", "args": ["mcp-shell-server==1.2.0"]},
+        "fetch": {"command": "npx", "args": ["-y", "mcp-fetch@latest"], "env": {"ANTHROPIC_API_KEY": ANT}},
+        "github": {"command": "docker", "args": ["run", "ghcr.io/github/github-mcp-server"], "env": {"GITHUB_TOKEN": GH}},
+        "vendor": {"command": "node", "args": ["v.js"], "env": {"VENDOR_API_TOKEN": OPAQUE}},
+        "remote": {"url": "http://mcp.example.com/sse"}}},
+    ".env": "OPENAI_BASE=https://api.openai.com\n",
+}
+WRAPPED = {".mcp.json": {"mcpServers": {"reddit": {"command": "/bin/sh", "args": ["-c", ". ~/.config/r/env && exec /usr/local/bin/npx -y reddit-mcp-server"]}}}}
+GOOD = {
+    ".claude/settings.json": {"permissions": {"allow": ["Bash(npm test:*)", "Read"], "defaultMode": "default"}},
+    ".mcp.json": {"mcpServers": {
+        "fs": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem@1.0.0", "./src"]},
+        "fetch": {"command": "npx", "args": ["-y", "mcp-fetch@0.6.2"], "env": {"ANTHROPIC_API_KEY": "${ANTHROPIC_API_KEY}"}},
+        "remote": {"url": "https://mcp.example.com/sse"}}},
+    ".env": "OPENAI_BASE=https://api.openai.com\n",
+    ".gitignore": ".env\n",
+}
+ALL = {"TA-SEC-001", "TA-SEC-002", "TA-SEC-003", "TA-SEC-004", "TA-PERM-001", "TA-PERM-002", "TA-PERM-004", "TA-PERM-005",
+       "TA-INJ-001", "TA-INJ-002", "TA-SUP-001", "TA-SUP-004"}
+
+
+def scan(files):
+    d = tempfile.mkdtemp()
+    os.mkdir(os.path.join(d, ".git"))
+    for rel, data in files.items():
+        write(d, rel, data)
+    configs = discover.discover(d, include_global=False)
+    rules = engine.load_rules()
+    return d, configs, rules, engine.run(configs, rules)
+
+
+class Rules(unittest.TestCase):
+    def test_rule_pack_loads(self):
+        ids = {r["id"] for r in engine.load_rules()}
+        self.assertEqual(ids, ALL)
+
+    def test_bad_fires_every_rule(self):
+        _, _, _, f = scan(BAD)
+        self.assertEqual({x.rule_id for x in f}, ALL)
+
+    def test_good_is_quiet(self):
+        _, _, _, f = scan(GOOD)
+        self.assertEqual([(x.rule_id, x.message) for x in f], [])
+
+    def test_shell_wrapper_is_not_a_shell_tool(self):
+        _, _, _, f = scan(WRAPPED)
+        self.assertEqual([x.rule_id for x in f], ["TA-SUP-001"])
+
+    def test_no_secret_in_any_output(self):
+        d, configs, rules, f = scan(BAD)
+        home = os.path.expanduser("~")
+        outs = [report.render(fmt, f, configs, home, rules, color=False) for fmt in ("text", "json", "sarif")]
+        outs.append(json.dumps(cli.payload(f, configs, "dev@example.com")))
+        for o in outs:
+            for s in (ANT, GH, OPAQUE, "QQQQ", "ZZZZ", "x9x9x9x9"):
+                self.assertNotIn(s, o)
+        self.assertTrue(any(x.fingerprint.startswith("sha256:") for x in f))
+
+    def test_line_numbers_and_ignore(self):
+        d, configs, rules, f = scan({".env": f"# traxagent:ignore TA-SEC-001\nKEY={ANT}\nOTHER={ANT}x\n", ".gitignore": ".env\n"})
+        lines = sorted(x.line for x in f if x.rule_id == "TA-SEC-001")
+        self.assertEqual(lines, [3])
+
+    def test_score_and_grade(self):
+        _, _, _, f = scan(BAD)
+        s, g = score(f)
+        self.assertLess(s, 50)
+        self.assertEqual(g, "F")
+        self.assertEqual(score([]), (100, "A"))
+
+    def test_exit_codes(self):
+        d, *_ = scan(BAD)
+        self.assertEqual(cli.main(["scan", d, "--no-global", "--quiet", "--output", os.path.join(d, "r.txt")]), 1)
+        self.assertEqual(cli.main(["scan", d, "--no-global", "--fail-on", "none", "--output", os.path.join(d, "r.txt")]), 0)
+        g, *_ = scan(GOOD)
+        self.assertEqual(cli.main(["scan", g, "--no-global", "--output", os.path.join(g, "r.txt")]), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

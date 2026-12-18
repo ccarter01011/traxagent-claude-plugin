@@ -1,0 +1,12 @@
+id: TA-INJ-001
+title: Reads outside content and can also write or run commands
+category: injection
+severity: critical
+weight: 20
+applies_to: []
+matcher:
+  type: python
+  check: injection_path
+message: "{server} reads outside content and sits next to {writers}."
+fix: "Text from web pages, email or tickets can carry instructions. Run this server in a separate profile without file or shell tools, or require approval for every write."
+tags: [prompt-injection, mcp]

@@ -1,0 +1,12 @@
+id: TA-INJ-002
+title: Fetch or browser tool holding a secret
+category: injection
+severity: high
+weight: 12
+applies_to: [mcp, claude_state]
+matcher:
+  type: python
+  check: secrets_beside_fetch
+message: "{server} reads outside content and holds a key in env {field}."
+fix: "Give web-reading servers no keys they don't need, and keep keys out of the config: reference env vars instead."
+tags: [prompt-injection, secrets]

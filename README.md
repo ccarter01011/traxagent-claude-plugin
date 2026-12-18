@@ -167,6 +167,19 @@ For the numbers, the [Claude Ship page](https://www.traxagent.io/demodashboard?r
 | Spend-limit forecast ($840 spent by day 24, $1,500 limit) | Projected month $1,050, stays $450 under |
 | Promo credits ($10,000 claimed 9 days ago, $2,400 used) | Needs $362 a day; at the current pace about **$2,560 expires unused** |
 
+## Scan your agents for risky access
+
+`collector/agent-scan.py` checks the Claude Code, Cursor and MCP settings on your computer and flags likely risks: keys written into configs, file access to your whole disk, shell MCP servers, approvals switched off, unpinned `npx …@latest` installs, and web-reading tools that sit next to tools that can write. Plain Python, standard library only, and it runs offline.
+
+```bash
+pipx install ./scan          # TraxAgent Scan CLI: score, top fixes, json and sarif output
+traxagent scan               # this folder plus your home-folder agent configs
+```
+
+Or, with nothing to install: `python3 collector/agent-scan.py`. Both read the same rules ([`scan/`](scan/) has the full list and options).
+
+Nothing leaves your computer unless you add `--send`. Then only rule ids, server and setting names, and paths with your home folder shown as `~` go to your TraxAgent AI registry, never key values. Your first scan is free; rescans and drift alerts come with a paid plan. The scan flags likely issues; it can't prove a setup is safe.
+
 ## Trust and security
 
 - **Read-only.** TraxAgent reads usage reports with read-only admin keys. Neither the keys nor this plugin can change anything at your providers.
@@ -182,6 +195,8 @@ More detail: [Security](https://www.traxagent.io/security?ref=github-plugin) · 
 |---|---|
 | `/spend-audit` command | Local Claude Code cost report from your session logs. No account, nothing sent |
 | `/connect-local` command | Connect TraxAgent without handing over an admin key: [`collector/traxagent_sync.py`](collector/) (in this repository, outside the plugin folder) reads your Anthropic and OpenAI usage on your computer and sends only counts and dollars, with an upload token. Plain Python, standard library only; add `--dry-run` to read the file before anything is sent |
+| [`scan/`](scan/) | TraxAgent Scan CLI (`traxagent scan`): 12 YAML rules for keys, permissions, injection paths and unpinned servers, with text, JSON and SARIF output and CI exit codes. Python, PyYAML only |
+| [`collector/agent-scan.py`](collector/) | Local risky-access scan of Claude Code, Cursor and MCP settings. Runs offline; `--send` adds redacted findings (rule ids and names, never values) to your AI registry |
 | `ai-spend-demo` MCP server | The same tools on a sample company, no sign-in |
 | `ai-spend` MCP server | Read-only tools: `get_spend_summary`, `get_spend`, `get_people_spend`, `list_fixes`, `get_fix_prompt`, `get_task_quality`, `get_ai_registry`, `list_api_keys`, `check_ship_policy` |
 | `ai-spend` skill | Tells Claude how to answer spend questions and ship fixes as pull requests |

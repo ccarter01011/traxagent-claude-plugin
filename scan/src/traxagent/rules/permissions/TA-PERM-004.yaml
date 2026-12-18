@@ -1,0 +1,13 @@
+id: TA-PERM-004
+title: Wildcard shell allowlist
+category: permissions
+severity: high
+weight: 12
+applies_to: [claude_settings]
+matcher:
+  type: jsonpath
+  path: "$.permissions.allow[*]"
+  pattern: "^\\s*Bash(\\((\\*|:\\*)?\\))?\\s*$"
+message: "permissions.allow has \"{match}\", so Claude Code may run any command without asking."
+fix: "Replace it with the commands you use, for example \"Bash(npm test:*)\" and \"Bash(git status)\"."
+tags: [claude-code, permissions]

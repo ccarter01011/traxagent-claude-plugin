@@ -1,0 +1,21 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "traxagent"
+version = "0.1.0"
+description = "Flags likely secrets and risky permissions in Claude Code, Cursor and MCP setups. Runs locally."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+dependencies = ["pyyaml>=6"]
+authors = [{ name = "Iter8.42 AI Labs" }]
+keywords = ["mcp", "claude-code", "cursor", "security", "secrets", "ai-agents"]
+
+[project.scripts]
+traxagent = "traxagent.cli:main"
+tas = "traxagent.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/traxagent"]

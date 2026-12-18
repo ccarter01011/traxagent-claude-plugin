@@ -1,0 +1,135 @@
+"""Python matchers for checks that need structure or several files. Each yields dicts with config, server, needle/line, and message fields."""
+
+import os
+import re
+import shlex
+
+PROVIDER = re.compile(r"sk-ant-[A-Za-z0-9_\-]{8,}|sk-(?:proj-)?[A-Za-z0-9_\-]{20,}|AIza[0-9A-Za-z_\-]{30,}|sk-or-v1-[A-Za-z0-9]{20,}")
+CLOUD = re.compile(r"AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_\-]{20,}|sk_live_[A-Za-z0-9]{20,}|rk_live_[A-Za-z0-9]{20,}|xox[abposr]-[A-Za-z0-9\-]{10,}")
+SECRET_NAME = re.compile(r"(key|token|secret|password|passwd|credential|bearer)", re.I)
+SHELL = re.compile(r"(shell|terminal|desktop-commander|server-commands|\bexec\b|run-command|\bbash\b|\bssh\b|computer-use)", re.I)
+FS = re.compile(r"(server-filesystem|filesystem)", re.I)
+WEB = re.compile(r"(fetch|browser|puppeteer|playwright|firecrawl|scrape|crawl|brave|search|gmail|email|slack|github|notion|reddit|linear|jira|discord|zendesk|web)", re.I)
+KINDS = [("sk-ant-", "Anthropic key"), ("sk-or-", "OpenRouter key"), ("sk_live_", "Stripe key"), ("rk_live_", "Stripe key"), ("sk-", "OpenAI key"),
+         ("github_pat_", "GitHub token"), ("gh", "GitHub token"), ("xox", "Slack token"), ("AKIA", "AWS access key"), ("AIza", "Google API key"), ("glpat-", "GitLab token")]
+
+
+def kind_of(v):
+    return next((k for p, k in KINDS if v.startswith(p)), "secret")
+
+
+def launch(spec):
+    """(command, args) the server really runs: looks through `sh -c "source env && exec npx pkg"` style wrappers."""
+    cmd, args = str(spec.get("command") or ""), [str(x) for x in spec.get("args") or []]
+    if os.path.basename(cmd) in ("sh", "bash", "zsh", "dash") and len(args) >= 2 and args[0] in ("-c", "-lc"):
+        last = re.split(r"&&|;|\|\|", args[1])[-1].strip()
+        try:
+            parts = shlex.split(last)
+        except ValueError:
+            parts = last.split()
+        while parts and parts[0] in ("exec", "env") or (parts and "=" in parts[0] and not parts[0].startswith("-")):
+            parts = parts[1:]
+        if parts:
+            return parts[0], parts[1:]
+    return cmd, args
+
+
+def _text(spec):
+    cmd, args = launch(spec)
+    return " ".join([os.path.basename(cmd), *args, str(spec.get("url", ""))])
+
+
+def _servers(configs):
+    for c in configs:
+        for name, spec in c.servers.items():
+            yield c, name, spec
+
+
+def secret_in_env(configs):
+    """Long literal values in env or headers named like secrets, that the provider and cloud rules don't already catch."""
+    for c, name, spec in _servers(configs):
+        for block in ("env", "headers"):
+            for k, v in (spec.get(block) or {}).items():
+                if not isinstance(v, str) or v.startswith("$") or "${" in v or PROVIDER.search(v) or CLOUD.search(v):
+                    continue
+                bare = re.sub(r"^Bearer\s+", "", v)
+                if SECRET_NAME.search(k) and re.fullmatch(r"[A-Za-z0-9_\-\.=+/]{24,}", bare):
+                    yield {"config": c, "server": name, "needle": v, "secret": bare, "field": f"{block} {k}"}
+
+
+def env_not_ignored(configs):
+    for c in configs:
+        if c.kind != "env" or c.scope != "project" or not c.text.strip():
+            continue
+        d, name = os.path.dirname(c.path), os.path.basename(c.path)
+        if name in (".env.example", ".env.sample", ".env.template"):
+            continue
+        ignored = False
+        while True:
+            gi = os.path.join(d, ".gitignore")
+            if os.path.isfile(gi):
+                with open(gi, encoding="utf-8", errors="replace") as f:
+                    pats = [x.strip() for x in f if x.strip() and not x.startswith("#")]
+                if any(p.lstrip("/") in (name, ".env", ".env*", ".env.*", "*.env") for p in pats):
+                    ignored = True
+                    break
+            if os.path.isdir(os.path.join(d, ".git")) or os.path.dirname(d) == d:
+                break
+            d = os.path.dirname(d)
+        if not ignored:
+            yield {"config": c, "line": 1, "file_name": name}
+
+
+def fs_root(configs, home=None):
+    home = home or os.path.expanduser("~")
+    roots = {"/", "~", "~/", "$HOME", "${HOME}", home, home + "/", "C:\\", "C:/"}
+    for c, name, spec in _servers(configs):
+        if FS.search(_text(spec) + " " + name):
+            for a in launch(spec)[1]:
+                if isinstance(a, str) and (a in roots or a.rstrip("/") == home):
+                    yield {"config": c, "server": name, "needle": a, "match": "disk" if a in ("/", "C:\\", "C:/") else "home folder"}
+
+
+def shell_server(configs):
+    for c, name, spec in _servers(configs):
+        if SHELL.search(_text(spec) + " " + name):
+            yield {"config": c, "server": name, "needle": f'"{name}"'}
+
+
+def _writers(configs):
+    """Shell servers and whole-disk or home-folder file servers; a project-scoped file server alone doesn't count."""
+    w = {name for c, name, spec in _servers(configs) if SHELL.search(_text(spec) + " " + name)} | {h["server"] for h in fs_root(configs)}
+    wide = any(c.kind == "claude_settings" and (((c.data.get("permissions") or {}).get("defaultMode") == "bypassPermissions")
+               or any(isinstance(a, str) and re.fullmatch(r"Bash(\((\*|:\*)?\))?", a.strip()) for a in (c.data.get("permissions") or {}).get("allow") or []))
+               for c in configs)
+    return w, wide
+
+
+def injection_path(configs):
+    """A tool that reads outside content sits in the same setup as tools that can write files or run commands."""
+    writers, wide = _writers(configs)
+    if not writers and not wide:
+        return
+    what = ", ".join(sorted(writers)) or "Claude Code with unrestricted shell"
+    for c, name, spec in _servers(configs):
+        if name not in writers and WEB.search(_text(spec) + " " + name):
+            yield {"config": c, "server": name, "needle": f'"{name}"', "writers": what}
+
+
+def unpinned(configs):
+    for c, name, spec in _servers(configs):
+        cmd, args = launch(spec)
+        cmd = os.path.basename(cmd)
+        if cmd in ("npx", "bunx", "pnpx", "uvx") or (cmd in ("pnpm", "yarn") and "dlx" in args):
+            pkg = next((x for x in args if not x.startswith("-") and x != "dlx"), "")
+            if pkg and (pkg.endswith("@latest") or not re.search(r".@\d|==\d", pkg)):
+                yield {"config": c, "server": name, "needle": pkg, "package": pkg.replace("@latest", ""), "runner": cmd}
+
+
+def secrets_beside_fetch(configs):
+    """TA-INJ-002: a fetch or browser server that carries a literal secret, so page text can try to make it leak."""
+    for c, name, spec in _servers(configs):
+        if WEB.search(_text(spec) + " " + name):
+            for k, v in (spec.get("env") or {}).items():
+                if isinstance(v, str) and (PROVIDER.search(v) or CLOUD.search(v)):
+                    yield {"config": c, "server": name, "needle": v, "secret": v, "field": k}

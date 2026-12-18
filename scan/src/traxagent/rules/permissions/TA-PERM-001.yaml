@@ -1,0 +1,14 @@
+id: TA-PERM-001
+title: Filesystem MCP scoped to the whole disk or home folder
+category: permissions
+severity: high
+weight: 15
+applies_to: [mcp, claude_state]
+matcher:
+  type: python
+  check: fs_root
+message: "{server} can read and write your whole {match}."
+fix: "Scope the filesystem server to the project folder, for example ./ or ~/code/your-project."
+references:
+  - https://modelcontextprotocol.io/docs/concepts/roots
+tags: [mcp, filesystem]
