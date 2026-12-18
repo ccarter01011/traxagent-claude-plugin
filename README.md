@@ -4,33 +4,19 @@
 
 **Two open tools for teams that build with AI.** See who spent your AI budget and what to fix, and check your agents for risky access before someone else does.
 
-<table>
-<tr>
-<th width="50%">AI spend</th>
-<th width="50%">Agent Security Scan</th>
-</tr>
-<tr>
-<td valign="top">
+**Pick a tool.** Each one has its own section below; click its bar to open or close it.
 
-Ask Claude, ChatGPT, Cursor or VS Code what you spent and why, across the Claude, OpenAI and Gemini APIs, Claude Code, Codex, Cursor and seats. Get ranked fixes with the monthly saving, and have Claude ship them as pull requests.
+| | [![AI spend](https://img.shields.io/badge/1-AI%20SPEND-2563eb?style=for-the-badge)](#ai-spend) | [![Agent Security Scan](https://img.shields.io/badge/2-AGENT%20SECURITY%20SCAN-c2410c?style=for-the-badge)](#agent-security-scan) |
+|---|---|---|
+| **Answers** | Who spent our AI budget, and what should we fix? | Which of our agents can leak a key or reach too much? |
+| **Covers** | Claude, OpenAI and Gemini APIs, Claude Code, Codex, Cursor, seats | Claude Code, Claude Desktop, Cursor, Windsurf, Gemini CLI, MCP |
+| **Runs** | In Claude, ChatGPT, Cursor or VS Code, read-only | On your computer, offline; JSON and SARIF for CI |
+| **Start** | `/plugin marketplace add ccarter01011/traxagent-plugin` | `pipx install "git+https://github.com/ccarter01011/traxagent-plugin#subdirectory=scan"` |
 
-**Install in Claude Code:** `/plugin marketplace add ccarter01011/traxagent-plugin`, then `/plugin install traxagent@traxagent`
-
-</td>
-<td valign="top">
-
-Check Claude Code, Cursor, Windsurf, Gemini CLI and MCP settings for keys in plain text, whole-disk access, shell servers and approvals switched off. Score, top fixes, JSON and SARIF for CI. Runs offline.
-
-**Run it:** `pipx install ./scan` from a clone of this repo, then `traxagent scan`
-
-</td>
-</tr>
-</table>
-
-**Click a heading below to open it:** AI spend (open now) or Agent Security Scan. About this repo is at the bottom.
+---
 
 <details open>
-<summary><h2>AI spend</h2></summary>
+<summary><img src="https://img.shields.io/badge/1-AI%20SPEND-2563eb?style=for-the-badge" alt=""> <h2 id="ai-spend">AI spend</h2> <sub>(click this bar to open or close)</sub></summary>
 
 <a href="https://raw.githubusercontent.com/ccarter01011/traxagent-plugin/main/assets/demo.gif" title="Open full size"><img src="https://raw.githubusercontent.com/ccarter01011/traxagent-plugin/main/assets/demo.gif" width="440" alt="Asking Claude what each team spent on AI last week, then which cost cuts it recommends, answered by TraxAgent"></a>
 <details><summary><b>＋ Enlarge</b> (click again to close ✕)</summary>
@@ -204,8 +190,10 @@ TraxAgent is the product behind this plugin. Results can include its own message
 
 </details>
 
+---
+
 <details>
-<summary><h2>Agent Security Scan</h2></summary>
+<summary><img src="https://img.shields.io/badge/2-AGENT%20SECURITY%20SCAN-c2410c?style=for-the-badge" alt=""> <h2 id="agent-security-scan">Agent Security Scan</h2> <sub>(click this bar to open or close)</sub></summary>
 
 **Find the risky access in your AI agents before someone else does.** Developers' Claude Code, Cursor, Windsurf, Gemini CLI and MCP settings pile up fast: a key pasted into a config, a filesystem server pointed at `/`, a shell server added for one task, approvals switched off and never switched back. TraxAgent Scan reads those settings on the developer's computer, scores them, and lists the fixes, most urgent first.
 
@@ -276,6 +264,8 @@ Sent findings show up as **Risky access** flags in your [AI registry](https://ww
 The scan flags likely issues; it can't prove a setup is safe. Full options: [`scan/README.md`](scan/).
 
 </details>
+
+---
 
 ## About this repo
 
