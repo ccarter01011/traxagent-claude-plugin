@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="96" viewBox="0 0 880 96" role="img" aria-label="AI spend">
+<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#1d4ed8"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>
+<rect width="880" height="96" rx="14" fill="url(#g)"/>
+<circle cx="52" cy="48" r="24" fill="#fff" fill-opacity=".18"/>
+<text x="52" y="57" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#fff">1</text>
+<text x="96" y="44" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="28" font-weight="700" fill="#fff">AI spend</text>
+<text x="96" y="72" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="16" fill="#fff" fill-opacity=".88">Who spent your AI budget, and what to fix first</text>
+</svg>

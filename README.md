@@ -4,7 +4,7 @@
 
 **Two open tools for teams that build with AI.** See who spent your AI budget and what to fix, and check your agents for risky access before someone else does.
 
-**Pick a tool.** Each one has its own section below; click its bar to open or close it.
+**Pick a tool.** Each has its own section below; click a badge to jump to it.
 
 | | [![AI spend](https://img.shields.io/badge/1-AI%20SPEND-2563eb?style=for-the-badge)](#ai-spend) | [![Agent Security Scan](https://img.shields.io/badge/2-AGENT%20SECURITY%20SCAN-c2410c?style=for-the-badge)](#agent-security-scan) |
 |---|---|---|
@@ -15,8 +15,9 @@
 
 ---
 
-<details open>
-<summary><img src="https://img.shields.io/badge/1-AI%20SPEND-2563eb?style=for-the-badge" alt=""> <h2 id="ai-spend">AI spend</h2> <sub>(click this bar to open or close)</sub></summary>
+<img src="https://raw.githubusercontent.com/ccarter01011/traxagent-plugin/main/assets/section-spend.svg" width="100%" alt="1. AI spend: who spent your AI budget, and what to fix first">
+
+## AI spend
 
 <a href="https://raw.githubusercontent.com/ccarter01011/traxagent-plugin/main/assets/demo.gif" title="Open full size"><img src="https://raw.githubusercontent.com/ccarter01011/traxagent-plugin/main/assets/demo.gif" width="440" alt="Asking Claude what each team spent on AI last week, then which cost cuts it recommends, answered by TraxAgent"></a>
 <details><summary><b>＋ Enlarge</b> (click again to close ✕)</summary>
@@ -188,12 +189,11 @@ For the numbers, the [Claude Ship page](https://www.traxagent.io/demodashboard?r
 
 TraxAgent is the product behind this plugin. Results can include its own messages: "Open in TraxAgent" and "Track this fix in TraxAgent" links to the matching dashboard page, and notices that a fix is locked on the current plan, with an upgrade pointer. They are TraxAgent's own links and plan notices, not third-party ads or affiliate links, and the numbers in the answer don't depend on them.
 
-</details>
-
 ---
 
-<details>
-<summary><img src="https://img.shields.io/badge/2-AGENT%20SECURITY%20SCAN-c2410c?style=for-the-badge" alt=""> <h2 id="agent-security-scan">Agent Security Scan</h2> <sub>(click this bar to open or close)</sub></summary>
+<img src="https://raw.githubusercontent.com/ccarter01011/traxagent-plugin/main/assets/section-scan.svg" width="100%" alt="2. Agent Security Scan: find risky access in your AI agents before someone else does">
+
+## Agent Security Scan
 
 **Find the risky access in your AI agents before someone else does.** Developers' Claude Code, Cursor, Windsurf, Gemini CLI and MCP settings pile up fast: a key pasted into a config, a filesystem server pointed at `/`, a shell server added for one task, approvals switched off and never switched back. TraxAgent Scan reads those settings on the developer's computer, scores them, and lists the fixes, most urgent first.
 
@@ -262,8 +262,6 @@ traxagent scan . --no-global --fail-on high                             # exit 1
 Sent findings show up as **Risky access** flags in your [AI registry](https://www.traxagent.io/demodashboard?ref=github-scan#registry), next to each MCP server and agent, with the fix for each and a fix prompt you can paste into Claude Code. Each developer's first upload is free; rescans come with any paid plan.
 
 The scan flags likely issues; it can't prove a setup is safe. Full options: [`scan/README.md`](scan/).
-
-</details>
 
 ---
 
