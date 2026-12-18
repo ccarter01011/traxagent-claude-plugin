@@ -15,7 +15,7 @@
 
 ---
 
-<img src="https://raw.githubusercontent.com/ccarter01011/traxagent-plugin/main/assets/section-spend.svg" width="100%" alt="1. AI spend: who spent your AI budget, and what to fix first">
+<picture><img src="https://raw.githubusercontent.com/ccarter01011/traxagent-plugin/main/assets/section-spend.svg" width="100%" alt="1. AI spend: who spent your AI budget, and what to fix first"></picture>
 
 ## AI spend
 
@@ -191,7 +191,7 @@ TraxAgent is the product behind this plugin. Results can include its own message
 
 ---
 
-<img src="https://raw.githubusercontent.com/ccarter01011/traxagent-plugin/main/assets/section-scan.svg" width="100%" alt="2. Agent Security Scan: find risky access in your AI agents before someone else does">
+<picture><img src="https://raw.githubusercontent.com/ccarter01011/traxagent-plugin/main/assets/section-scan.svg" width="100%" alt="2. Agent Security Scan: find risky access in your AI agents before someone else does"></picture>
 
 ## Agent Security Scan
 
